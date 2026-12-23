@@ -2,7 +2,17 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { GITHUB, LINKEDIN, pages } from '../data.js'
 import { href } from '../router.js'
+import { scrollToContact } from './Contact.jsx'
 import { CubeMark, GitHub, LinkedIn } from './Icons.jsx'
+
+const Cell = () => (
+  <motion.span
+    className="menu-cell"
+    layoutId="menu-cell"
+    style={{ borderRadius: 12 }}
+    transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
+  />
+)
 
 export default function Nav({ route }) {
   const [hovered, setHovered] = useState(null)
@@ -10,7 +20,7 @@ export default function Nav({ route }) {
 
   return (
     <header className="topbar">
-      <a className="brand glass" href={href('cube')} aria-label="Ganesh, back to the cube">
+      <a className="brand glass" href={href('home')} aria-label="Ganesh, home">
         <CubeMark />
         <span>Ganesh</span>
       </a>
@@ -24,17 +34,20 @@ export default function Nav({ route }) {
             data-page={p.key}
             onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(p.key)}
           >
-            {lit === p.key && (
-              <motion.span
-                className="menu-cell"
-                layoutId="menu-cell"
-                style={{ borderRadius: 12 }}
-                transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
-              />
-            )}
+            {lit === p.key && <Cell />}
             <span className="menu-label">{p.label}</span>
           </a>
         ))}
+        <button
+          type="button"
+          data-lit={lit === 'contact'}
+          data-page="home"
+          onClick={scrollToContact}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered('contact')}
+        >
+          {lit === 'contact' && <Cell />}
+          <span className="menu-label">Contact</span>
+        </button>
       </nav>
       <div className="social">
         <a className="icon-button glass" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">

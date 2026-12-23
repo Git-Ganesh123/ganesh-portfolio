@@ -14,6 +14,10 @@ import creation from './assets/img/creation.webp'
 export const GITHUB = 'https://github.com/Git-Ganesh123'
 export const LINKEDIN = 'https://www.linkedin.com/in/ganesh-bhat-33a20b216/'
 
+export const EMAIL = 'ganeshmb05@gmail.com'
+export const PHONE = '+61 460 968 864'
+export const WCA = 'https://www.worldcubeassociation.org/persons/2014BHAT07'
+
 export const pages = [
   { key: 'home', label: 'Home' },
   { key: 'code', label: 'Code' },
@@ -216,6 +220,7 @@ export const jobs = [
   {
     id: 'ebiz',
     company: 'Total eBiz Solutions',
+    note: 'Now part of Avanade',
     role: 'Software engineer intern',
     from: '2024-06',
     to: '2024-09',

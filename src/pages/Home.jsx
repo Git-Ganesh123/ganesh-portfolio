@@ -1,74 +1,17 @@
-import { motion } from 'framer-motion'
 import CodeCard from '../components/CodeCard.jsx'
-import Jobs, { isCurrent, JobLogo } from '../components/Jobs.jsx'
-import Magnetic from '../components/Magnetic.jsx'
+import Hero from '../components/Hero.jsx'
+import Jobs from '../components/Jobs.jsx'
 import Reveal from '../components/Reveal.jsx'
 import Tags from '../components/Tags.jsx'
-import { ArrowRight } from '../components/Icons.jsx'
-import { codeProjects, education, jobs, skills } from '../data.js'
+import { codeProjects, education, skills, WCA } from '../data.js'
 import { href } from '../router.js'
-import portrait from '../assets/img/portrait.webp'
 import marathon from '../assets/img/marathon.webp'
 import awe from '../assets/img/awe.webp'
 
-const rise = {
-  hidden: { opacity: 0, y: 12 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.2, 0, 0, 1] } },
-}
-const stagger = { shown: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } } }
-
-export default function Home() {
-  const current = jobs.filter((j) => isCurrent(j))
-
+export default function Home({ still }) {
   return (
     <>
-      <section className="hero wrap">
-        <motion.div className="hero-copy" variants={stagger} initial="hidden" animate="shown">
-          <motion.h1 variants={rise}>
-            Ganesh{' '}
-            <a href={href('code')} data-page="code">builds</a>,{' '}
-            <a href={href('art')} data-page="art">draws</a> and{' '}
-            <a href={href('design')} data-page="design">designs</a>.
-          </motion.h1>
-          <motion.p className="lead" variants={rise}>
-            I study Computing and Software Systems in the Bachelor of Design at the University of
-            Melbourne, with my third year in 2027. I like making things, whether that ends up as an app, a brand or a charcoal
-            drawing.
-          </motion.p>
-          <motion.div className="actions" variants={rise}>
-            <Magnetic href={href('code')} className="primary">
-              See my projects <ArrowRight />
-            </Magnetic>
-            <Magnetic href={href('art')} className="glass">
-              Visit the gallery
-            </Magnetic>
-          </motion.div>
-        </motion.div>
-        <motion.div
-          className="hero-portrait"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.2, 0, 0, 1] }}
-        >
-          <img src={portrait} alt="Ganesh in a dark blazer, smiling, in front of bookshelves" width="896" height="1195" />
-          {current.length > 0 && (
-            <div className="right-now glass">
-              <h2>Right now</h2>
-              <ul>
-                {current.map((job) => (
-                  <li key={job.id}>
-                    <JobLogo job={job} />
-                    <span>
-                      <strong>{job.company}</strong>
-                      <span>{job.role}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </motion.div>
-      </section>
+      <Hero still={still} />
 
       <section className="section wrap" aria-labelledby="work">
         <div className="section-head">
@@ -102,14 +45,17 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal className="life-card life-cube" delay={0.08}>
-            <a className="face" href={href('cube')} aria-label="Go back and solve the cube">
+            <a className="face" href={WCA} target="_blank" rel="noreferrer" aria-label="My World Cube Association profile">
               {Array.from({ length: 9 }, (_, i) => (
                 <span key={i} className={`mark mark-${i}`} />
               ))}
             </a>
             <div>
               <h3>Rubik’s cubes</h3>
-              <p>I’m a ranked speedsolver. I even built my own timer, RuTimer.</p>
+              <p>I’m a ranked speedsolver, with a best official solve of 8.71 seconds.</p>
+              <a className="text-link" href={WCA} target="_blank" rel="noreferrer">
+                See my WCA profile
+              </a>
             </div>
           </Reveal>
           <Reveal className="life-card life-art" delay={0.16}>

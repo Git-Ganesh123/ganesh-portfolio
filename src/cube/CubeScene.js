@@ -23,6 +23,13 @@ import { FACE_MOVES, invert, pushMove, scramble } from './moves.js'
 
 const QUARTER = Math.PI / 2
 const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) }
+// How far a layer must be dragged before letting go completes the turn. The
+// move that helps needs only a small push; any other needs a clearer one.
+const HELPFUL = MathUtils.degToRad(16)
+const OTHER = MathUtils.degToRad(34)
+// Layers turn a little faster than the pointer, so a short swipe is enough.
+const GEAR = 1.35
+
 const REST = { yaw: -0.66, pitch: 0.46 }
 
 const FACES = [
@@ -56,6 +63,7 @@ export class CubeScene {
     this.pitch = REST.pitch
     this.target = { ...REST }
     this.lastInput = performance.now()
+    this.hoveredAt = -Infinity
 
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -163,7 +171,7 @@ export class CubeScene {
     // Fit a sphere around the cube in the tighter direction.
     const half = MathUtils.degToRad(this.camera.fov / 2)
     const tight = Math.min(half, Math.atan(Math.tan(half) * this.camera.aspect))
-    this.distance = 3.05 / Math.sin(tight)
+    this.distance = 2.95 / Math.sin(tight)
     this.camera.position.set(0, 0.5, this.distance)
     this.camera.lookAt(0, -0.15, 0)
     this.camera.updateProjectionMatrix()
@@ -188,7 +196,8 @@ export class CubeScene {
       }
     }
     if (!this.spinning) {
-      const still = this.options.reducedMotion || this.drag
+      // Hold still while someone is lining up a turn.
+      const still = this.options.reducedMotion || this.drag || now - this.hoveredAt < 1500
       const sway = still ? 0 : Math.sin(now / 2400) * 0.07
       this.yaw += (this.target.yaw + sway - this.yaw) * 0.12
       this.pitch += (this.target.pitch - this.pitch) * 0.12
@@ -270,6 +279,30 @@ export class CubeScene {
     if (!this.disposed) this.release(signed)
   }
 
+  // Ease the held layer to its final angle, then count the turn. A new touch
+  // can land it early through finish(), so fast turning never has to wait.
+  settle(turns, duration, ease) {
+    const mine = this.active
+    const from = mine.angle
+    mine.settling = turns
+    this.tween(
+      duration,
+      (t) => {
+        if (this.active === mine) this.rotateActive(from + (turns * QUARTER - from) * t)
+      },
+      ease,
+    ).then(() => {
+      if (this.active === mine && !this.disposed) this.finish()
+    })
+  }
+
+  finish() {
+    if (this.active?.settling === undefined) return
+    const { axis, layer, settling: turns } = this.active
+    this.release(turns)
+    if (turns % 4) this.commit({ axis, layer, turns })
+  }
+
   // A turn made by the visitor, whether dragged, typed or asked for.
   commit(move) {
     this.history = pushMove(this.history, move)
@@ -282,11 +315,14 @@ export class CubeScene {
   }
 
   async play(move) {
+    if (this.locked || this.drag) return
     this.stopNudge()
-    if (this.locked || this.active || this.drag) return
+    this.finish()
+    if (this.locked || this.active) return
     this.startedAt ??= performance.now()
-    await this.turn(move, this.options.reducedMotion ? 1 : 320)
-    if (!this.disposed) this.commit(move)
+    const turns = move.turns === 3 ? -1 : move.turns
+    this.grab(move.axis, move.layer)
+    this.settle(turns, this.options.reducedMotion ? 1 : 320, easeInOut)
   }
 
   playFace(letter, reverse) {
@@ -383,6 +419,8 @@ export class CubeScene {
     if (this.drag || this.solved || e.button > 0) return
     this.lastInput = performance.now()
     this.stopNudge()
+    if (!this.locked) this.finish()
+    if (this.solved) return
     const hit = this.locked || this.active ? null : this.hit(e)
     this.drag = {
       id: e.pointerId,
@@ -397,6 +435,7 @@ export class CubeScene {
 
   onMove = (e) => {
     const d = this.drag
+    if (!d) this.hoveredAt = performance.now()
     if (!d || d.id !== e.pointerId) return
     const now = new Vector2(e.clientX, e.clientY)
     this.lastInput = performance.now()
@@ -408,7 +447,7 @@ export class CubeScene {
     }
     const delta = now.clone().sub(d.start)
     if (!d.unit) {
-      if (delta.length() < 8) return
+      if (delta.length() < 6) return
       const options = ['x', 'y', 'z']
         .filter((a) => a !== d.hit.axis)
         .map((a) => {
@@ -428,29 +467,30 @@ export class CubeScene {
     }
     // Arc length over radius, so the layer stays under the pointer.
     const travel = delta.dot(d.unit) / d.unit.lengthSq()
-    const angle = MathUtils.clamp((travel / 1.5) * d.sign, -Math.PI, Math.PI)
+    const angle = MathUtils.clamp((travel / 1.5) * GEAR * d.sign, -QUARTER, QUARTER)
     const t = performance.now()
     d.velocity = (angle - this.active.angle) / Math.max(t - d.time, 1)
     d.time = t
     this.rotateActive(angle)
   }
 
-  onUp = async (e) => {
+  onUp = (e) => {
     const d = this.drag
     if (!d || d.id !== e.pointerId) return
     this.drag = null
     if (!d.unit) return
     const { axis, layer, angle } = this.active
-    const fresh = performance.now() - d.time < 60
-    const flick = fresh && Math.abs(d.velocity ?? 0) > 0.0025 ? Math.sign(d.velocity) * 0.6 : 0
-    const turns = e.type === 'pointercancel' ? 0 : Math.round((angle + flick) / QUARTER)
-    const settle = turns * QUARTER
-    await this.tween(this.options.reducedMotion ? 1 : 200, (t) =>
-      this.rotateActive(angle + (settle - angle) * t),
-    )
-    if (this.disposed) return
-    this.release(turns)
-    if (turns % 4) this.commit({ axis, layer, turns })
+    const way = Math.sign(angle)
+    const next = this.nextMove
+    const helps =
+      next?.axis === axis &&
+      next.layer === layer &&
+      (next.turns === 2 || next.turns === (way > 0 ? 1 : 3))
+    const recent = performance.now() - d.time < 80
+    const flicked = recent && (d.velocity ?? 0) * way > 0.0015 && Math.abs(angle) > 0.1
+    const far = Math.abs(angle) > (helps ? HELPFUL : OTHER)
+    const turns = e.type !== 'pointercancel' && (far || flicked) ? way : 0
+    this.settle(turns, this.options.reducedMotion ? 1 : 180, easeOut)
   }
 
   dispose() {
