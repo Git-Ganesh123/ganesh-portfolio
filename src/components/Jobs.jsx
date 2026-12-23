@@ -33,6 +33,7 @@ export default function Jobs() {
           <div className="job-title">
             <h3>{job.company}</h3>
             <p>{job.role}</p>
+            {job.note && <p className="muted job-note">{job.note}</p>}
           </div>
           <p className="muted job-text">{job.description}</p>
           <p className="job-date">
