@@ -12,6 +12,16 @@ const remaining = (left) =>
 
 const LOOK = { ArrowLeft: ['y', 1], ArrowRight: ['y', -1], ArrowUp: ['x', 1], ArrowDown: ['x', -1] }
 
+// Named as cubers write them, for turning without a swipe.
+const FACES = [
+  ['L', 'left side'],
+  ['R', 'right side'],
+  ['U', 'top'],
+  ['D', 'bottom'],
+  ['F', 'front'],
+  ['B', 'back'],
+]
+
 const SHOW_MS = 800
 const GLITCH_MS = 820
 
@@ -27,6 +37,7 @@ export default function Landing() {
   const [left, setLeft] = useState(null)
   const [moves, setMoves] = useState(0)
   const [hard, setHard] = useState(false)
+  const [reverse, setReverse] = useState(false)
   const [result, setResult] = useState(null)
   const [failed, setFailed] = useState(false)
   const locked = phase === 'locked'
@@ -63,6 +74,7 @@ export default function Landing() {
             setMoves(moves)
           },
           onSolved: setResult,
+          onFail: () => setFailed(true),
         })
       })
       .catch(() => !cancelled && setFailed(true)) // no WebGL: the way in still works
@@ -129,18 +141,18 @@ export default function Landing() {
             {result ? (
               `Solved with ${result.moves} ${result.moves === 1 ? 'move' : 'moves'} in ${result.seconds.toFixed(1)} seconds.`
             ) : failed ? (
-              'The cube needs WebGL, which this browser has turned off.'
+              'The cube can’t run in this browser right now, so the door is open.'
             ) : left === null ? (
               hard ? 'Fair enough. Here’s a proper scramble.' : 'Watch how it gets scrambled.'
             ) : hard ? (
               <>
                 <strong>{moves ? `${moves} ${moves === 1 ? 'move' : 'moves'} so far.` : 'Fully scrambled, no hints.'}</strong>{' '}
-                Swipe a row to turn it. Drag around the cube to roll it any way.
+                Swipe a row to turn it, and drag around the cube to roll it.
               </>
             ) : (
               <>
-                <strong>{remaining(left)}</strong> Swipe a row to turn it. Drag around the cube to
-                roll it any way.
+                <strong>{remaining(left)}</strong> Swipe a row to turn it, or just tap the cube to
+                play the next move.
               </>
             )}
           </p>
@@ -149,6 +161,33 @@ export default function Landing() {
         <div className="landing-stage">
           <canvas key={String(reduced)} ref={canvas} role="img" aria-label={`An interactive Rubik’s cube, ${hard ? 'fully scrambled' : 'a few moves from solved'}`} />
         </div>
+
+        {hard && !failed && (
+          <div className="pad" role="group" aria-label="Turn a side">
+            {FACES.map(([letter, side]) => (
+              <button
+                key={letter}
+                type="button"
+                className="glass"
+                disabled={busy}
+                aria-label={`Turn the ${side} ${reverse ? 'anticlockwise' : 'clockwise'}`}
+                onClick={() => scene.current?.playFace(letter, reverse)}
+              >
+                {letter}
+                {reverse && '′'}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="glass"
+              aria-label="Turn anticlockwise"
+              aria-pressed={reverse}
+              onClick={() => setReverse(!reverse)}
+            >
+              ′
+            </button>
+          </div>
+        )}
 
         <div className="actions">
           {!failed && !hard && (
@@ -167,8 +206,8 @@ export default function Landing() {
               {hard ? 'Too hard' : 'Too easy'}
             </Magnetic>
           )}
-          <Magnetic href={href('home')} className={failed ? 'primary' : 'quiet'}>
-            {failed ? 'Enter portfolio' : 'Skip'} <ArrowRight />
+          <Magnetic href={href('home')} className={failed ? 'primary' : 'glass'}>
+            {failed ? 'Enter portfolio' : 'Skip to site'} <ArrowRight />
           </Magnetic>
         </div>
       </div>
