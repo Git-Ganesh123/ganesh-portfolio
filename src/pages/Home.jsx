@@ -3,7 +3,7 @@ import Hero from '../components/Hero.jsx'
 import Jobs from '../components/Jobs.jsx'
 import Reveal from '../components/Reveal.jsx'
 import Tags from '../components/Tags.jsx'
-import { codeProjects, education, skills, WCA } from '../data.js'
+import { codeProjects, education, LINKEDIN, skills, WCA } from '../data.js'
 import { href } from '../router.js'
 import marathon from '../assets/img/marathon.webp'
 import awe from '../assets/img/awe.webp'
@@ -15,6 +15,14 @@ export default function Home({ still }) {
     <>
       <Hero still={still} />
 
+      <section className="section wrap" aria-labelledby="experience">
+        <div className="section-head">
+          <h2 id="experience" tabIndex={-1}>Experience</h2>
+          <a className="text-link" href={LINKEDIN} target="_blank" rel="noreferrer">See my LinkedIn</a>
+        </div>
+        <Jobs />
+      </section>
+
       <section className="section wrap" aria-labelledby="work">
         <div className="section-head">
           <h2 id="work">Recent projects</h2>
@@ -25,13 +33,6 @@ export default function Home({ still }) {
             <CodeCard key={p.id} project={p} className={i === 0 ? 'wide' : ''} />
           ))}
         </div>
-      </section>
-
-      <section className="section wrap" aria-labelledby="jobs">
-        <div className="section-head">
-          <h2 id="jobs">Experience</h2>
-        </div>
-        <Jobs />
       </section>
 
       <section className="section wrap" aria-labelledby="life">

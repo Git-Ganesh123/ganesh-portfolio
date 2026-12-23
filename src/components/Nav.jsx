@@ -1,9 +1,17 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { GITHUB, LINKEDIN, pages } from '../data.js'
-import { href } from '../router.js'
-import { scrollToContact } from './Contact.jsx'
+import { href, openExperience, scrollToSection } from '../router.js'
 import { CubeMark, GitHub, LinkedIn } from './Icons.jsx'
+
+// Pages, plus the two sections people look for most.
+const [home, ...others] = pages
+const items = [
+  home,
+  { key: 'experience', label: 'Experience', open: openExperience },
+  ...others,
+  { key: 'contact', label: 'Contact', open: () => scrollToSection('contact') },
+]
 
 const Cell = () => (
   <motion.span
@@ -25,29 +33,23 @@ export default function Nav({ route }) {
         <span>Ganesh</span>
       </a>
       <nav className="menu glass" aria-label="Main" onPointerLeave={() => setHovered(null)}>
-        {pages.map((p) => (
-          <a
-            key={p.key}
-            href={href(p.key)}
-            aria-current={route === p.key ? 'page' : undefined}
-            data-lit={lit === p.key}
-            data-page={p.key}
-            onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(p.key)}
-          >
-            {lit === p.key && <Cell />}
-            <span className="menu-label">{p.label}</span>
-          </a>
-        ))}
-        <button
-          type="button"
-          data-lit={lit === 'contact'}
-          data-page="home"
-          onClick={scrollToContact}
-          onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered('contact')}
-        >
-          {lit === 'contact' && <Cell />}
-          <span className="menu-label">Contact</span>
-        </button>
+        {items.map(({ key, label, open }) => {
+          const Item = open ? 'button' : 'a'
+          return (
+            <Item
+              key={key}
+              {...(open
+                ? { type: 'button', onClick: open }
+                : { href: href(key), 'aria-current': route === key ? 'page' : undefined })}
+              data-lit={lit === key}
+              data-page={open ? 'home' : key}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(key)}
+            >
+              {lit === key && <Cell />}
+              <span className="menu-label">{label}</span>
+            </Item>
+          )
+        })}
       </nav>
       <div className="social">
         <a className="icon-button glass" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">

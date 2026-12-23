@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { MotionConfig, useReducedMotion } from 'framer-motion'
 import { pages } from './data.js'
-import { takeInPlace, useRoute } from './router.js'
+import { scrollToSection, takeInPlace, takeSection, useRoute } from './router.js'
 import CellTransition, { COVER_MS } from './components/CellTransition.jsx'
 import Footer from './components/Footer.jsx'
 import Nav from './components/Nav.jsx'
@@ -44,6 +44,8 @@ export default function App() {
       first.current = false
       return
     }
+    const section = takeSection()
+    if (section && scrollToSection(section, true)) return
     window.scrollTo({ top: 0, behavior: 'instant' })
     main.current?.focus({ preventScroll: true })
   }, [shown])

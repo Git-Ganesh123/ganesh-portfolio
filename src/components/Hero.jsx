@@ -21,7 +21,7 @@ export default function Hero({ still = false }) {
       <motion.div className="hero-copy" variants={stagger} initial={still ? false : 'hidden'} animate="shown">
         <motion.h1 variants={rise}>
           Ganesh{' '}
-          <a href={href('code')} data-page="code">builds</a>,{' '}
+          <a href={href('code')} data-page="code">develops</a>,{' '}
           <a href={href('art')} data-page="art">draws</a> and{' '}
           <a href={href('design')} data-page="design">designs</a>.
         </motion.h1>
