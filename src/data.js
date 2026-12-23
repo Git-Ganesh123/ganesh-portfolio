@@ -12,6 +12,7 @@ import awe from './assets/img/awe.webp'
 import creation from './assets/img/creation.webp'
 
 export const GITHUB = 'https://github.com/Git-Ganesh123'
+export const LINKEDIN = 'https://www.linkedin.com/in/ganesh-bhat-33a20b216/'
 
 export const pages = [
   { key: 'home', label: 'Home' },
@@ -72,6 +73,7 @@ export const codeProjects = [
     rules: ['No property without a source.', 'No test without teeth.', 'No report without a defence.'],
     date: '2026',
     tags: ['Claude skill', 'Python', 'Hypothesis', 'fast-check'],
+    live: { href: 'https://www.agensi.io/skills/intent-pbt', label: 'Get it on Agensi' },
     github: `${GITHUB}/proptesting`,
   },
   {
@@ -183,7 +185,7 @@ export const designProjects = [
 export const jobs = [
   {
     id: 'phoenixdx',
-    company: 'PhoenixDx',
+    company: 'PhoenixDX',
     role: 'Intern, training as a forward deployed engineer',
     from: '2026-12',
     to: '2027-03',
@@ -227,7 +229,7 @@ export const education = [
   {
     school: 'University of Melbourne',
     date: '2024 – present',
-    description: 'Bachelor of Design, Computing and Software Systems',
+    description: 'Bachelor of Design, Computing and Software Systems. Third year in 2027',
   },
   {
     school: 'United World College SEA, Singapore',
