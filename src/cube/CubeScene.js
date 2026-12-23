@@ -36,6 +36,10 @@ const GEAR = 1.5
 // How far the whole cube rolls for a drag across it. At 1 its surface would
 // stay under the pointer.
 const ROLL = 1.4
+// Fingers are less exact than a mouse. A touch this many pixels off the cube
+// still counts as on it, and one that moves less than TAP is a tap.
+const NEAR = 22
+const TAP = 10
 const FRICTION = 260 // ms for a spin to lose about two thirds of its speed
 
 const tilt = (pitch, yaw) => new Quaternion().setFromEuler(new Euler(pitch, yaw, 0))
@@ -72,7 +76,7 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 export class CubeScene {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{ surface: HTMLElement, onReady, onChange, onSolved, reducedMotion: boolean }} options
+   * @param {{ surface: HTMLElement, onReady, onChange, onSolved, onFail, reducedMotion: boolean }} options
    *   surface is the area around the canvas where a drag turns the whole cube.
    *   onChange receives { left, moves } after every turn.
    */
@@ -91,22 +95,18 @@ export class CubeScene {
     this.spin = new Vector2() // leftover speed after a drag, in pixels per ms
     this.sway = 0
     this.pointers = new Map()
+    this.coarse = window.matchMedia('(pointer: coarse)').matches
+    this.wake()
     this.lastInput = performance.now()
     this.hoveredAt = -Infinity
 
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    this.sharpness = Math.min(window.devicePixelRatio, 2)
 
     this.scene = new Scene()
     this.camera = new PerspectiveCamera(22, 1, 0.1, 60)
 
-    const pmrem = new PMREMGenerator(this.renderer)
-    const room = new RoomEnvironment()
-    this.envTarget = pmrem.fromScene(room, 0.04)
-    this.scene.environment = this.envTarget.texture
-    this.scene.environmentIntensity = 0.42
-    room.dispose()
-    pmrem.dispose()
+    this.buildReflections()
 
     const key = new DirectionalLight('#ffffff', 1.55)
     key.position.set(3, 6, 6)
@@ -128,10 +128,41 @@ export class CubeScene {
     this.surface.addEventListener('pointermove', this.onMove)
     this.surface.addEventListener('pointerup', this.onUp)
     this.surface.addEventListener('pointercancel', this.onUp)
+    this.surface.addEventListener('lostpointercapture', this.onLostCapture)
+    this.surface.addEventListener('touchstart', this.onTouchStart, { passive: false })
+    this.surface.addEventListener('touchmove', this.onTouchMove, { passive: false })
+    this.surface.addEventListener('gesturestart', this.onMenu)
     canvas.addEventListener('contextmenu', this.onMenu)
+    canvas.addEventListener('webglcontextlost', this.onLost)
+    canvas.addEventListener('webglcontextrestored', this.onRestored)
+    window.addEventListener('blur', this.letGo)
+    document.addEventListener('visibilitychange', this.letGo)
 
     this.frame = requestAnimationFrame(this.tick)
     this.intro()
+  }
+
+  buildReflections() {
+    const pmrem = new PMREMGenerator(this.renderer)
+    const room = new RoomEnvironment()
+    this.envTarget?.dispose()
+    this.envTarget = pmrem.fromScene(room, 0.04)
+    this.scene.environment = this.envTarget.texture
+    this.scene.environmentIntensity = 0.42
+    room.dispose()
+    pmrem.dispose()
+  }
+
+  // Phones can take the graphics away, often after switching apps. They usually
+  // come back, without the reflections; if not, let the page offer another way in.
+  onLost = () => {
+    this.lostTimer = setTimeout(() => this.options.onFail?.(), 3000)
+  }
+
+  onRestored = () => {
+    clearTimeout(this.lostTimer)
+    this.buildReflections()
+    this.wake()
   }
 
   buildCube() {
@@ -200,18 +231,22 @@ export class CubeScene {
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement
     if (!w || !h) return
+    this.renderer.setPixelRatio(this.sharpness)
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     // Fit a sphere around the cube in the tighter direction.
     const half = MathUtils.degToRad(this.camera.fov / 2)
     const tight = Math.min(half, Math.atan(Math.tan(half) * this.camera.aspect))
-    this.distance = 2.95 / Math.sin(tight)
+    this.distance = 2.72 / Math.sin(tight)
     this.camera.position.set(0, 0.5, this.distance)
     this.camera.lookAt(0, -0.15, 0)
     this.camera.updateProjectionMatrix()
     // Radians the cube rolls per pixel, so a drag feels the same at any size.
     const pixelsPerUnit = h / (2 * this.distance * Math.tan(half))
     this.rollRate = ROLL / (1.5 * pixelsPerUnit)
+    // Resizing clears the canvas. Phones do it whenever the address bar moves, so
+    // draw again at once or the cube blinks.
+    this.renderer.render(this.scene, this.camera)
   }
 
   // ── Animation ──────────────────────────────────────────────
@@ -232,7 +267,8 @@ export class CubeScene {
         t.resolve()
       }
     }
-    const dt = Math.min(now - (this.lastTick ?? now), 50)
+    const gap = now - (this.lastTick ?? now)
+    const dt = Math.min(gap, 50)
     this.lastTick = now
     if (!this.spinning) {
       if (this.goal) {
@@ -246,17 +282,40 @@ export class CubeScene {
     }
     // Hold still while someone is lining up a turn.
     const still =
-      this.options.reducedMotion || this.hard || this.spinning || this.drag || now - this.hoveredAt < 1500
+      this.options.reducedMotion || this.coarse || this.hard || this.spinning || this.drag || now - this.hoveredAt < 1500
+    const before = this.sway
     this.sway += ((still ? 0 : Math.sin(now / 2400) * 0.07) - this.sway) * (1 - Math.exp(-dt / 130))
     this.root.quaternion.copy(this.view).premultiply(about('y', this.sway))
-    this.renderer.render(this.scene, this.camera)
+    const moving =
+      this.tweens.size || this.goal || this.drag || this.spinning ||
+      this.spin.lengthSq() > 0.0001 || Math.abs(this.sway - before) > 1e-5
+    if (moving) this.wake()
+    // Draw only while something moves, so phones stay cool and quick.
+    if (now < this.awakeUntil) {
+      this.renderer.render(this.scene, this.camera)
+      this.keepUp(gap)
+    }
 
-    const idle = now - this.lastInput > 6000
+    const idle = now - this.lastInput > 3500
     if (idle && !this.locked && !this.active && !this.drag && !this.options.reducedMotion) {
       this.lastInput = now
       this.nudge()
     }
     this.frame = requestAnimationFrame(this.tick)
+  }
+
+  wake() {
+    this.awakeUntil = performance.now() + 250
+  }
+
+  // On a slow phone, draw fewer pixels rather than fewer frames.
+  keepUp(gap) {
+    if (gap > 250) return
+    this.pace = (this.pace ?? 16) * 0.92 + gap * 0.08
+    if (this.pace < 40 || this.sharpness <= 1) return
+    this.sharpness = Math.max(1, this.sharpness * 0.75)
+    this.pace = 16
+    this.resize()
   }
 
   async intro(from = 0.7) {
@@ -283,7 +342,8 @@ export class CubeScene {
     this.history = moves.reduce(pushMove, [])
     this.moves = 0
     this.locked = false
-    this.lastInput = performance.now()
+    this.lastInput = performance.now() - 2300 // so the first hint comes soon
+    this.wake()
     this.startedAt = null
     this.options.onReady?.({ left: this.history.length })
   }
@@ -490,7 +550,7 @@ export class CubeScene {
     const mine = this.active
     mine.nudge = true
     await this.tween(900, (t) => {
-      if (this.active === mine) this.rotateActive(Math.sin(t * Math.PI) * 0.3 * signed)
+      if (this.active === mine) this.rotateActive(Math.sin(t * Math.PI) * 0.38 * signed)
     }, (t) => t)
     if (this.active === mine && !this.disposed) this.release(0)
   }
@@ -521,7 +581,7 @@ export class CubeScene {
     const home = this.cubies.map((c) => c.position.clone())
     await this.tween(1300, (t) => {
       this.view = from.clone().slerp(REST_VIEW, t).premultiply(about('y', Math.PI * 2 * t))
-      const spread = 1 + Math.sin(t * Math.PI) * 0.22
+      const spread = 1 + Math.sin(t * Math.PI) * 0.14
       this.cubies.forEach((c, i) => c.position.copy(home[i]).multiplyScalar(spread))
     }, easeInOut)
   }
@@ -533,8 +593,21 @@ export class CubeScene {
     return new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2)
   }
 
+  // What a touch lands on. A finger that just misses is moved in to the cube.
   hit(e) {
-    this.raycaster.setFromCamera(this.pointer(e), this.camera)
+    const direct = this.hitAt(e.clientX, e.clientY)
+    if (direct || e.pointerType !== 'touch') return direct
+    const r = this.canvas.getBoundingClientRect()
+    const inward = new Vector2(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY).normalize()
+    for (let by = 6; by <= NEAR; by += 4) {
+      const near = this.hitAt(e.clientX + inward.x * by, e.clientY + inward.y * by)
+      if (near) return near
+    }
+    return null
+  }
+
+  hitAt(clientX, clientY) {
+    this.raycaster.setFromCamera(this.pointer({ clientX, clientY }), this.camera)
     const [hit] = this.raycaster.intersectObjects(this.cubies, true)
     if (!hit) return null
     const point = this.root.worldToLocal(hit.point.clone())
@@ -560,16 +633,45 @@ export class CubeScene {
 
   onMenu = (e) => e.preventDefault()
 
+  // Safari's back swipe starts at the screen's edges, right beside the cube.
+  onTouchStart = (e) => {
+    const { clientX: x } = e.changedTouches[0]
+    const edge = x < 28 || x > window.innerWidth - 28
+    if (edge && e.cancelable && !e.target.closest('a, button')) e.preventDefault()
+  }
+
+  // A drag here never scrolls or zooms the page, even where touch-action is
+  // ignored. On very short screens the page itself has to scroll.
+  onTouchMove = (e) => {
+    const ours = e.target === this.canvas || getComputedStyle(this.surface).touchAction === 'none'
+    if (ours && e.cancelable) e.preventDefault()
+  }
+
+  onLostCapture = (e) => {
+    if (e.target === this.surface && this.pointers.has(e.pointerId)) this.letGo()
+  }
+
+  // Forget every touch. Phones don't always say when one ended, and a touch that
+  // never ends would make each later one look like a second finger.
+  letGo = () => {
+    this.pointers.clear()
+    const d = this.drag
+    this.drag = null
+    this.spin.set(0, 0)
+    if (d?.unit && this.active && this.active.settling === undefined) this.settle(this.landing(d, false), 180, easeOut)
+  }
+
   onDown = (e) => {
     if (this.solved || e.target.closest('a, button')) return
     this.lastInput = performance.now()
+    if (e.isPrimary) this.letGo() // the first finger down, so any others are stale
+    else if (this.drag?.unit) return // a palm or second finger can't stop a turn
     this.spin.set(0, 0) // a touch catches a cube that is still rolling
     this.goal = null
     this.pointers.set(e.pointerId, new Vector2(e.clientX, e.clientY))
     this.surface.setPointerCapture(e.pointerId)
     if (this.drag) {
-      // A second finger means the whole cube, wherever the first one landed.
-      if (this.drag.unit) this.release(0)
+      // Two fingers together mean the whole cube, wherever they landed.
       this.drag = { orbit: true, time: e.timeStamp }
       return
     }
@@ -578,7 +680,14 @@ export class CubeScene {
     if (this.solved) return
     const turnable = !this.locked && !this.active && e.button === 0 && e.target === this.canvas
     const hit = turnable ? this.hit(e) : null
-    this.drag = { start: new Vector2(e.clientX, e.clientY), time: e.timeStamp, hit, orbit: !hit }
+    this.drag = {
+      start: new Vector2(e.clientX, e.clientY),
+      began: e.timeStamp,
+      time: e.timeStamp,
+      slack: e.pointerType === 'touch' ? TAP : 6,
+      hit,
+      orbit: !hit,
+    }
   }
 
   onMove = (e) => {
@@ -601,7 +710,7 @@ export class CubeScene {
     const delta = now.clone().sub(d.start)
     if (!d.unit) {
       const length = delta.length()
-      if (length < 6) return
+      if (length < d.slack) return
       const [best, other] = ['x', 'y', 'z']
         .filter((a) => a !== d.hit.axis)
         .map((a) => {
@@ -610,23 +719,47 @@ export class CubeScene {
         })
         .sort((a, b) => b.match - a.match)
       // Between two directions, wait for a little more before choosing.
-      if (length < 16 && best.match < other.match * 1.35) return
+      if (length < d.slack + 8 && best.match < other.match * 1.35) return
       const { along, screen } = best
       const spin = d.hit.normal.clone().cross(along)
       const axis = ['x', 'y', 'z'].find((a) => Math.abs(spin[a]) > 0.5)
       d.sign = Math.sign(spin[axis])
       d.unit = screen
+      // The layer starts from rest here, but the distance so far still counts.
+      d.head = this.angleFor(d, delta)
       d.start = now
       this.startedAt ??= performance.now()
       this.grab(axis, MathUtils.clamp(Math.round(d.hit.point[axis]), -1, 1))
       return
     }
-    // Arc length over radius, so the layer stays under the pointer.
-    const travel = delta.dot(d.unit) / d.unit.lengthSq()
-    const angle = MathUtils.clamp((travel / 1.5) * GEAR * d.sign, -2 * QUARTER, 2 * QUARTER)
+    const angle = this.angleFor(d, delta)
     d.velocity = (angle - this.active.angle) / Math.max(e.timeStamp - d.time, 1)
     d.time = e.timeStamp
     this.rotateActive(angle)
+  }
+
+  // Arc length over radius, so the layer stays under the pointer.
+  angleFor(d, delta) {
+    const travel = delta.dot(d.unit) / d.unit.lengthSq()
+    return MathUtils.clamp((travel / 1.5) * GEAR * d.sign, -2 * QUARTER, 2 * QUARTER)
+  }
+
+  // How many quarter turns a layer let go of now should land on.
+  landing(d, flicked) {
+    const { axis, layer, angle } = this.active
+    const way = Math.sign(angle)
+    const next = this.nextMove
+    const helps =
+      next?.axis === axis &&
+      next.layer === layer &&
+      (next.turns === 2 || next.turns === (way > 0 ? 1 : 3))
+    const whole = Math.floor(Math.abs(angle) / QUARTER)
+    const rest = Math.abs(angle) - whole * QUARTER
+    // Past a quarter turn, only a clear second one counts.
+    if (whole) return way * (whole + (rest > QUARTER / 2 ? 1 : 0))
+    const reach = rest + Math.max(0, d.head * way)
+    const far = reach > (this.hard ? EVEN : helps ? HELPFUL : OTHER)
+    return far || (flicked && rest > 0.1) ? way : 0
   }
 
   onUp = (e) => {
@@ -641,21 +774,14 @@ export class CubeScene {
       if (!this.spinning && this.spin.lengthSq() <= 0.0001) this.level()
       return
     }
-    if (!d.unit) return
-    const { axis, layer, angle } = this.active
-    const way = Math.sign(angle)
-    const next = this.nextMove
-    const helps =
-      next?.axis === axis &&
-      next.layer === layer &&
-      (next.turns === 2 || next.turns === (way > 0 ? 1 : 3))
-    const whole = Math.floor(Math.abs(angle) / QUARTER)
-    const rest = Math.abs(angle) - whole * QUARTER
-    const recent = e.timeStamp - d.time < 80
-    const flicked = !whole && recent && (d.velocity ?? 0) * way > 0.0015 && rest > 0.1
-    // Past a quarter turn, only a clear second one counts.
-    const far = rest > (whole ? QUARTER / 2 : this.hard ? EVEN : helps ? HELPFUL : OTHER)
-    const turns = e.type === 'pointercancel' ? 0 : way * (whole + (far || flicked ? 1 : 0))
+    if (!d.unit) {
+      // A tap plays the next turn, so nobody has to swipe to get in.
+      if (e.type === 'pointerup' && e.timeStamp - d.began < 600) this.playNext()
+      return
+    }
+    const recent = e.type === 'pointerup' && e.timeStamp - d.time < 80
+    const flicked = recent && (d.velocity ?? 0) * Math.sign(this.active.angle) > 0.0015
+    const turns = this.landing(d, flicked)
     this.settle(turns, this.options.reducedMotion ? 1 : 180, easeOut)
   }
 
@@ -667,7 +793,16 @@ export class CubeScene {
     this.surface.removeEventListener('pointermove', this.onMove)
     this.surface.removeEventListener('pointerup', this.onUp)
     this.surface.removeEventListener('pointercancel', this.onUp)
+    this.surface.removeEventListener('lostpointercapture', this.onLostCapture)
+    this.surface.removeEventListener('touchstart', this.onTouchStart)
+    this.surface.removeEventListener('touchmove', this.onTouchMove)
+    this.surface.removeEventListener('gesturestart', this.onMenu)
     this.canvas.removeEventListener('contextmenu', this.onMenu)
+    this.canvas.removeEventListener('webglcontextlost', this.onLost)
+    this.canvas.removeEventListener('webglcontextrestored', this.onRestored)
+    window.removeEventListener('blur', this.letGo)
+    document.removeEventListener('visibilitychange', this.letGo)
+    clearTimeout(this.lostTimer)
     this.scene.traverse((o) => {
       o.geometry?.dispose()
       o.material?.map?.dispose()
