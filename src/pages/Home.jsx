@@ -32,7 +32,7 @@ export default function Home() {
           </motion.h1>
           <motion.p className="lead" variants={rise}>
             I study Computing and Software Systems in the Bachelor of Design at the University of
-            Melbourne. I like making things, whether that ends up as an app, a brand or a charcoal
+            Melbourne, with my third year in 2027. I like making things, whether that ends up as an app, a brand or a charcoal
             drawing.
           </motion.p>
           <motion.div className="actions" variants={rise}>

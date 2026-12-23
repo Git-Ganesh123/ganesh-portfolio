@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { GITHUB, pages } from '../data.js'
+import { GITHUB, LINKEDIN, pages } from '../data.js'
 import { href } from '../router.js'
-import { CubeMark, GitHub } from './Icons.jsx'
+import { CubeMark, GitHub, LinkedIn } from './Icons.jsx'
 
 export default function Nav({ route }) {
   const [hovered, setHovered] = useState(null)
@@ -10,7 +10,7 @@ export default function Nav({ route }) {
 
   return (
     <header className="topbar">
-      <a className="brand" href={href('cube')} aria-label="Ganesh, back to the cube">
+      <a className="brand glass" href={href('cube')} aria-label="Ganesh, back to the cube">
         <CubeMark />
         <span>Ganesh</span>
       </a>
@@ -36,9 +36,14 @@ export default function Nav({ route }) {
           </a>
         ))}
       </nav>
-      <a className="icon-button glass" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub">
-        <GitHub size={20} />
-      </a>
+      <div className="social">
+        <a className="icon-button glass" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+          <LinkedIn size={20} />
+        </a>
+        <a className="icon-button glass" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub">
+          <GitHub size={20} />
+        </a>
+      </div>
     </header>
   )
 }
