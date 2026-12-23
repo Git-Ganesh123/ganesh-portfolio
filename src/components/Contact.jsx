@@ -2,14 +2,6 @@ import { EMAIL, GITHUB, LINKEDIN, PHONE, WCA } from '../data.js'
 import Magnetic from './Magnetic.jsx'
 import { ArrowOut, CubeMark, GitHub, LinkedIn, Mail, Phone } from './Icons.jsx'
 
-// A button rather than a #contact link, because the hash holds the current page.
-export const scrollToContact = () => {
-  const heading = document.getElementById('contact')
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  heading.closest('section').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' })
-  heading.focus({ preventScroll: true })
-}
-
 const links = [
   { href: `mailto:${EMAIL}`, label: EMAIL, icon: <Mail size={22} /> },
   { href: `tel:${PHONE.replaceAll(' ', '')}`, label: PHONE, icon: <Phone size={22} /> },
