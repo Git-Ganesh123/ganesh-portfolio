@@ -19,7 +19,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { FACE_MOVES, invert, pushMove, scramble } from './moves.js'
+import { FACE_MOVES, faceInView, fullScramble, invert, pushMove, scramble } from './moves.js'
 
 const QUARTER = Math.PI / 2
 const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) }
@@ -27,6 +27,8 @@ const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(
 // move that helps needs only a small push; any other needs a clearer one.
 const HELPFUL = MathUtils.degToRad(16)
 const OTHER = MathUtils.degToRad(34)
+// On a full scramble there is no helpful move to favour, so all turn alike.
+const EVEN = MathUtils.degToRad(20)
 // Layers turn a little faster than the pointer, so a short swipe is enough.
 const GEAR = 1.35
 
@@ -55,6 +57,7 @@ export class CubeScene {
     this.options = options
     this.history = []
     this.moves = 0
+    this.hard = false
     this.locked = true
     this.solved = false
     this.disposed = false
@@ -129,6 +132,7 @@ export class CubeScene {
           if (!x && !y && !z) continue
           const cubie = new Group()
           cubie.position.set(x, y, z)
+          cubie.userData.home = cubie.position.clone()
           cubie.add(new Mesh(bodyGeometry, body))
           FACES.forEach(({ normal }, face) => {
             const n = new Vector3(...normal)
@@ -159,7 +163,7 @@ export class CubeScene {
       new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false }),
     )
     this.shadow.rotation.x = -Math.PI / 2
-    this.shadow.position.y = -2.9
+    this.shadow.position.y = -2.7
     this.scene.add(this.shadow)
   }
 
@@ -197,7 +201,7 @@ export class CubeScene {
     }
     if (!this.spinning) {
       // Hold still while someone is lining up a turn.
-      const still = this.options.reducedMotion || this.drag || now - this.hoveredAt < 1500
+      const still = this.options.reducedMotion || this.hard || this.drag || now - this.hoveredAt < 1500
       const sway = still ? 0 : Math.sin(now / 2400) * 0.07
       this.yaw += (this.target.yaw + sway - this.yaw) * 0.12
       this.pitch += (this.target.pitch - this.pitch) * 0.12
@@ -213,7 +217,7 @@ export class CubeScene {
     this.frame = requestAnimationFrame(this.tick)
   }
 
-  async intro() {
+  async intro(from = 0.7) {
     const { reducedMotion } = this.options
     const moves = scramble()
     if (reducedMotion) {
@@ -221,7 +225,7 @@ export class CubeScene {
     } else {
       this.spinning = true
       await this.tween(900, (t) => {
-        this.root.scale.setScalar(0.7 + 0.3 * t)
+        this.root.scale.setScalar(from + (1 - from) * t)
         this.shadow.material.opacity = t
         this.yaw = REST.yaw - (1 - t) * 2.4
         this.pitch = REST.pitch * t
@@ -230,11 +234,68 @@ export class CubeScene {
       for (const m of moves) await this.turn(m, 380)
     }
     if (this.disposed) return
+    this.begin(moves)
+  }
+
+  // Hand the scrambled cube over to the visitor.
+  begin(moves) {
     this.history = moves.reduce(pushMove, [])
+    this.moves = 0
     this.locked = false
     this.lastInput = performance.now()
     this.startedAt = null
     this.options.onReady?.({ left: this.history.length })
+  }
+
+  // Swap between the short puzzle and a full scramble. Returns false when the
+  // cube is busy, or when landing the last turn has just solved it.
+  setHard(hard) {
+    if (this.locked || this.drag) return false
+    this.stopNudge()
+    this.finish()
+    if (this.locked || this.active) return false
+    this.hard = hard
+    this.locked = true
+    if (hard) this.scrambleFully()
+    else this.restart()
+    return true
+  }
+
+  async scrambleFully() {
+    // It goes on top of whatever is already turned.
+    const before = this.history
+    const moves = fullScramble()
+    for (const m of moves) {
+      if (this.options.reducedMotion) this.apply(m)
+      else await this.turn(m, 80)
+    }
+    if (!this.disposed) this.begin([...before, ...moves])
+  }
+
+  // Shrink away, come back solved, and scramble just a little.
+  async restart() {
+    const { reducedMotion } = this.options
+    if (!reducedMotion) {
+      await this.tween(220, (t) => {
+        this.root.scale.setScalar(1 - 0.99 * t)
+        this.shadow.material.opacity = 1 - t
+      })
+      if (this.disposed) return
+    }
+    this.cubies.forEach((c) => {
+      c.position.copy(c.userData.home)
+      c.quaternion.identity()
+    })
+    this.target = { ...REST }
+    this.intro(0.01)
+  }
+
+  // Turn the whole cube, for people using the keyboard.
+  look(quarters, tilt) {
+    if (this.solved) return
+    this.lastInput = performance.now()
+    this.target.yaw += quarters * QUARTER
+    if (tilt) this.target.pitch = tilt * REST.pitch
   }
 
   // ── Turning layers ─────────────────────────────────────────
@@ -326,11 +387,14 @@ export class CubeScene {
   }
 
   playFace(letter, reverse) {
-    const move = FACE_MOVES[letter]
+    const quarters = Math.round((this.target.yaw - REST.yaw) / QUARTER)
+    const move = FACE_MOVES[faceInView(letter, quarters)]
     if (move) this.play(reverse ? invert(move) : move)
   }
 
+  // The turn that leads home. A full scramble gets no hints.
   get nextMove() {
+    if (this.hard) return undefined
     const last = this.history[this.history.length - 1]
     return last && invert(last)
   }
@@ -488,7 +552,7 @@ export class CubeScene {
       (next.turns === 2 || next.turns === (way > 0 ? 1 : 3))
     const recent = performance.now() - d.time < 80
     const flicked = recent && (d.velocity ?? 0) * way > 0.0015 && Math.abs(angle) > 0.1
-    const far = Math.abs(angle) > (helps ? HELPFUL : OTHER)
+    const far = Math.abs(angle) > (this.hard ? EVEN : helps ? HELPFUL : OTHER)
     const turns = e.type !== 'pointercancel' && (far || flicked) ? way : 0
     this.settle(turns, this.options.reducedMotion ? 1 : 180, easeOut)
   }

@@ -10,6 +10,7 @@ import room from './assets/img/room.webp'
 import paper from './assets/img/paper.webp'
 import awe from './assets/img/awe.webp'
 import creation from './assets/img/creation.webp'
+import { SIM_PATH } from './visits.js'
 
 export const GITHUB = 'https://github.com/Git-Ganesh123'
 export const LINKEDIN = 'https://www.linkedin.com/in/ganesh-bhat-33a20b216/'
@@ -53,6 +54,19 @@ export const codeProjects = [
     tags: ['Three.js', 'JavaScript', 'Python', 'OpenStreetMap'],
     live: { href: 'https://git-ganesh123.github.io/UnimelbGuide/', label: 'Play it' },
     github: `${GITHUB}/UnimelbGuide`,
+    visits: SIM_PATH,
+  },
+  {
+    id: 'proptesting',
+    title: 'Proptesting',
+    line: 'A Claude skill that hunts for real bugs.',
+    description:
+      'Finds bugs with property-based testing in Python, TypeScript and Rust. Every property cites its source, and every test has to catch a planted bug before it is kept.',
+    rules: ['No property without a source.', 'No test without teeth.', 'No report without a defence.'],
+    date: '2026',
+    tags: ['Claude skill', 'Python', 'Hypothesis', 'fast-check'],
+    live: { href: 'https://www.agensi.io/skills/intent-pbt', label: 'Get it on Agensi' },
+    github: `${GITHUB}/proptesting`,
   },
   {
     id: 'pokeble',
@@ -67,18 +81,6 @@ export const codeProjects = [
     tags: ['JavaScript', 'Supabase', 'PokéAPI'],
     live: { href: 'https://git-ganesh123.github.io/Pokeble/', label: 'Play it' },
     github: `${GITHUB}/Pokeble`,
-  },
-  {
-    id: 'proptesting',
-    title: 'Proptesting',
-    line: 'A Claude skill that hunts for real bugs.',
-    description:
-      'Finds bugs with property-based testing in Python, TypeScript and Rust. Every property cites its source, and every test has to catch a planted bug before it is kept.',
-    rules: ['No property without a source.', 'No test without teeth.', 'No report without a defence.'],
-    date: '2026',
-    tags: ['Claude skill', 'Python', 'Hypothesis', 'fast-check'],
-    live: { href: 'https://www.agensi.io/skills/intent-pbt', label: 'Get it on Agensi' },
-    github: `${GITHUB}/proptesting`,
   },
   {
     id: 'reelradar',

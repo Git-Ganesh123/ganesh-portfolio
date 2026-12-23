@@ -45,3 +45,27 @@ export function scramble(random = Math.random) {
   }
   return moves
 }
+
+// A full scramble. Twenty-five random turns mix the cube completely, and all
+// but about 1 in 5,000 mixed cubes need fifteen moves or more to solve.
+export function fullScramble(random = Math.random) {
+  const faces = Object.keys(FACE_MOVES)
+  const moves = []
+  while (moves.length < 25) {
+    const face = FACE_MOVES[faces[Math.floor(random() * faces.length)]]
+    const [last, before] = [moves[moves.length - 1], moves[moves.length - 2]]
+    if (last?.axis === face.axis && (last.layer === face.layer || before?.axis === face.axis)) continue
+    moves.push({ ...face, turns: 1 + Math.floor(random() * 3) })
+  }
+  return moves
+}
+
+// The side faces in the order a quarter turn of the whole cube carries them.
+const RING = ['F', 'R', 'B', 'L']
+
+// The cube's own face that sits where `letter` is expected, once the whole cube
+// has been turned `quarters` quarter turns. Top and bottom never change.
+export function faceInView(letter, quarters) {
+  const i = RING.indexOf(letter)
+  return i < 0 ? letter : RING[mod4(i - quarters)]
+}
