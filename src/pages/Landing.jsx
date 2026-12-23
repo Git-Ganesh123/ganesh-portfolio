@@ -10,7 +10,7 @@ const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 const remaining = (left) =>
   left > 6 ? 'A few moves to go.' : `${words[left]} ${left === 1 ? 'move' : 'moves'} to go.`
 
-const LOOK = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
+const LOOK = { ArrowLeft: ['y', 1], ArrowRight: ['y', -1], ArrowUp: ['x', 1], ArrowDown: ['x', -1] }
 
 const SHOW_MS = 800
 const GLITCH_MS = 820
@@ -20,6 +20,7 @@ let played = false
 
 export default function Landing() {
   const canvas = useRef(null)
+  const gate = useRef(null)
   const scene = useRef(null)
   const reduced = useReducedMotion()
   const [phase, setPhase] = useState(played || reduced ? 'locked' : 'open') // open, glitch, locked
@@ -51,6 +52,7 @@ export default function Landing() {
       .then(({ CubeScene }) => {
         if (cancelled) return
         scene.current = new CubeScene(canvas.current, {
+          surface: gate.current,
           reducedMotion: Boolean(reduced),
           onReady: ({ left }) => {
             setLeft(left)
@@ -119,7 +121,7 @@ export default function Landing() {
         )}
       </div>
 
-      <div className="landing-gate">
+      <div className="landing-gate" ref={gate}>
         <div className="landing-copy">
           <Lock open={Boolean(result)} />
           <h1>{result ? 'You’re in.' : failed ? 'Come on in.' : 'Solve the cube to enter'}</h1>
@@ -133,12 +135,12 @@ export default function Landing() {
             ) : hard ? (
               <>
                 <strong>{moves ? `${moves} ${moves === 1 ? 'move' : 'moves'} so far.` : 'Fully scrambled, no hints.'}</strong>{' '}
-                Swipe a row to turn it, or drag outside the cube to see the other sides.
+                Swipe a row to turn it. Drag around the cube to roll it any way.
               </>
             ) : (
               <>
-                <strong>{remaining(left)}</strong> Swipe a row to turn it, or drag outside the cube to
-                look around.
+                <strong>{remaining(left)}</strong> Swipe a row to turn it. Drag around the cube to
+                roll it any way.
               </>
             )}
           </p>

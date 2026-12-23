@@ -59,13 +59,3 @@ export function fullScramble(random = Math.random) {
   }
   return moves
 }
-
-// The side faces in the order a quarter turn of the whole cube carries them.
-const RING = ['F', 'R', 'B', 'L']
-
-// The cube's own face that sits where `letter` is expected, once the whole cube
-// has been turned `quarters` quarter turns. Top and bottom never change.
-export function faceInView(letter, quarters) {
-  const i = RING.indexOf(letter)
-  return i < 0 ? letter : RING[mod4(i - quarters)]
-}

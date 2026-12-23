@@ -2,6 +2,7 @@ import {
   AmbientLight,
   CanvasTexture,
   DirectionalLight,
+  Euler,
   Group,
   MathUtils,
   Mesh,
@@ -19,20 +20,42 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { FACE_MOVES, faceInView, fullScramble, invert, pushMove, scramble } from './moves.js'
+import { FACE_MOVES, fullScramble, invert, pushMove, scramble } from './moves.js'
 
 const QUARTER = Math.PI / 2
 const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) }
 // How far a layer must be dragged before letting go completes the turn. The
 // move that helps needs only a small push; any other needs a clearer one.
-const HELPFUL = MathUtils.degToRad(16)
-const OTHER = MathUtils.degToRad(34)
+const HELPFUL = MathUtils.degToRad(13)
+const OTHER = MathUtils.degToRad(26)
 // On a full scramble there is no helpful move to favour, so all turn alike.
-const EVEN = MathUtils.degToRad(20)
+const EVEN = MathUtils.degToRad(14)
 // Layers turn a little faster than the pointer, so a short swipe is enough.
-const GEAR = 1.35
+const GEAR = 1.5
 
+// How far the whole cube rolls for a drag across it. At 1 its surface would
+// stay under the pointer.
+const ROLL = 1.4
+const FRICTION = 260 // ms for a spin to lose about two thirds of its speed
+
+const tilt = (pitch, yaw) => new Quaternion().setFromEuler(new Euler(pitch, yaw, 0))
+const about = (axis, angle) => new Quaternion().setFromAxisAngle(AXES[axis], angle)
 const REST = { yaw: -0.66, pitch: 0.46 }
+const REST_VIEW = tilt(REST.pitch, REST.yaw)
+
+// The 24 ways a cube can sit square.
+const SQUARE = ['x', 'y', 'z'].reduce(
+  (all, axis) => {
+    const next = [...all]
+    for (const q of all)
+      for (let k = 1; k < 4; k++) {
+        const turned = about(axis, k * QUARTER).multiply(q)
+        if (!next.some((o) => Math.abs(o.dot(turned)) > 0.99)) next.push(turned)
+      }
+    return next
+  },
+  [new Quaternion()],
+)
 
 const FACES = [
   { normal: [1, 0, 0], color: '#EE3E46' },
@@ -49,7 +72,8 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 export class CubeScene {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{ onReady, onChange, onSolved, reducedMotion: boolean }} options
+   * @param {{ surface: HTMLElement, onReady, onChange, onSolved, reducedMotion: boolean }} options
+   *   surface is the area around the canvas where a drag turns the whole cube.
    *   onChange receives { left, moves } after every turn.
    */
   constructor(canvas, options) {
@@ -62,9 +86,11 @@ export class CubeScene {
     this.solved = false
     this.disposed = false
     this.tweens = new Set()
-    this.yaw = REST.yaw
-    this.pitch = REST.pitch
-    this.target = { ...REST }
+    this.view = REST_VIEW.clone() // which way the whole cube is facing
+    this.goal = null // where the view is easing to, if anywhere
+    this.spin = new Vector2() // leftover speed after a drag, in pixels per ms
+    this.sway = 0
+    this.pointers = new Map()
     this.lastInput = performance.now()
     this.hoveredAt = -Infinity
 
@@ -97,10 +123,12 @@ export class CubeScene {
     this.observer.observe(canvas.parentElement)
     this.resize()
 
-    canvas.addEventListener('pointerdown', this.onDown)
-    canvas.addEventListener('pointermove', this.onMove)
-    canvas.addEventListener('pointerup', this.onUp)
-    canvas.addEventListener('pointercancel', this.onUp)
+    this.surface = options.surface ?? canvas
+    this.surface.addEventListener('pointerdown', this.onDown)
+    this.surface.addEventListener('pointermove', this.onMove)
+    this.surface.addEventListener('pointerup', this.onUp)
+    this.surface.addEventListener('pointercancel', this.onUp)
+    canvas.addEventListener('contextmenu', this.onMenu)
 
     this.frame = requestAnimationFrame(this.tick)
     this.intro()
@@ -119,9 +147,11 @@ export class CubeScene {
       ({ color }) =>
         new MeshPhysicalMaterial({
           color,
-          roughness: 0.4,
-          clearcoat: 0.55,
-          clearcoatRoughness: 0.12,
+          // Barely glossy: a glare on the side facing you would hide its colours.
+          roughness: 0.62,
+          specularIntensity: 0.5,
+          clearcoat: 0.18,
+          clearcoatRoughness: 0.35,
         }),
     )
     this.cubies = []
@@ -179,6 +209,9 @@ export class CubeScene {
     this.camera.position.set(0, 0.5, this.distance)
     this.camera.lookAt(0, -0.15, 0)
     this.camera.updateProjectionMatrix()
+    // Radians the cube rolls per pixel, so a drag feels the same at any size.
+    const pixelsPerUnit = h / (2 * this.distance * Math.tan(half))
+    this.rollRate = ROLL / (1.5 * pixelsPerUnit)
   }
 
   // ── Animation ──────────────────────────────────────────────
@@ -199,14 +232,23 @@ export class CubeScene {
         t.resolve()
       }
     }
+    const dt = Math.min(now - (this.lastTick ?? now), 50)
+    this.lastTick = now
     if (!this.spinning) {
-      // Hold still while someone is lining up a turn.
-      const still = this.options.reducedMotion || this.hard || this.drag || now - this.hoveredAt < 1500
-      const sway = still ? 0 : Math.sin(now / 2400) * 0.07
-      this.yaw += (this.target.yaw + sway - this.yaw) * 0.12
-      this.pitch += (this.target.pitch - this.pitch) * 0.12
+      if (this.goal) {
+        this.view.slerp(this.goal, 1 - Math.exp(-dt / this.ease))
+        if (this.view.angleTo(this.goal) < 0.002) this.goal = null
+      } else if (!this.drag && this.spin.lengthSq() > 0.0001) {
+        this.roll(this.spin.x * dt, this.spin.y * dt)
+        this.spin.multiplyScalar(Math.exp(-dt / FRICTION))
+        if (this.spin.lengthSq() <= 0.0001) this.level()
+      }
     }
-    this.root.rotation.set(this.pitch, this.yaw, 0)
+    // Hold still while someone is lining up a turn.
+    const still =
+      this.options.reducedMotion || this.hard || this.spinning || this.drag || now - this.hoveredAt < 1500
+    this.sway += ((still ? 0 : Math.sin(now / 2400) * 0.07) - this.sway) * (1 - Math.exp(-dt / 130))
+    this.root.quaternion.copy(this.view).premultiply(about('y', this.sway))
     this.renderer.render(this.scene, this.camera)
 
     const idle = now - this.lastInput > 6000
@@ -227,8 +269,7 @@ export class CubeScene {
       await this.tween(900, (t) => {
         this.root.scale.setScalar(from + (1 - from) * t)
         this.shadow.material.opacity = t
-        this.yaw = REST.yaw - (1 - t) * 2.4
-        this.pitch = REST.pitch * t
+        this.view = tilt(REST.pitch * t, REST.yaw - (1 - t) * 2.4)
       })
       this.spinning = false
       for (const m of moves) await this.turn(m, 380)
@@ -286,16 +327,50 @@ export class CubeScene {
       c.position.copy(c.userData.home)
       c.quaternion.identity()
     })
-    this.target = { ...REST }
+    this.goal = null
+    this.spin.set(0, 0)
+    this.view = REST_VIEW.clone()
     this.intro(0.01)
   }
 
-  // Turn the whole cube, for people using the keyboard.
-  look(quarters, tilt) {
-    if (this.solved) return
+  // ── Turning the whole cube ─────────────────────────────────
+
+  // Roll the cube by a drag of so many pixels. It turns about the screen's own
+  // axes, never the cube's, so every direction works from any position.
+  roll(dx, dy) {
+    const distance = Math.hypot(dx, dy)
+    if (!distance) return
+    const axis = new Vector3(dy / distance, dx / distance, 0)
+    const step = new Quaternion().setFromAxisAngle(axis, distance * this.rollRate)
+    this.view.premultiply(step).normalize()
+  }
+
+  // Straighten a cube left leaning, without changing which sides are showing:
+  // its most upright edge is brought to vertical.
+  level() {
+    const [up] = Object.values(AXES)
+      .map((a) => a.clone().applyQuaternion(this.view))
+      .sort((a, b) => Math.abs(b.y) - Math.abs(a.y))
+    const lean = Math.atan2(up.x * Math.sign(up.y), Math.abs(up.y))
+    this.ease = 160
+    this.goal = about('z', lean).multiply(this.view)
+    if (this.options.reducedMotion) this.view.copy(this.goal)
+  }
+
+  // The square position closest to how the cube is being held.
+  get held() {
+    const q = REST_VIEW.clone().invert().multiply(this.goal ?? this.view)
+    return SQUARE.reduce((a, b) => (Math.abs(b.dot(q)) > Math.abs(a.dot(q)) ? b : a))
+  }
+
+  // Bring the next side round, for people using the keyboard.
+  look(axis, quarters) {
+    if (this.solved || this.spinning) return
     this.lastInput = performance.now()
-    this.target.yaw += quarters * QUARTER
-    if (tilt) this.target.pitch = tilt * REST.pitch
+    this.spin.set(0, 0)
+    this.ease = 90
+    this.goal = REST_VIEW.clone().multiply(about(axis, quarters * QUARTER).multiply(this.held))
+    if (this.options.reducedMotion) this.view.copy(this.goal)
   }
 
   // ── Turning layers ─────────────────────────────────────────
@@ -387,9 +462,12 @@ export class CubeScene {
   }
 
   playFace(letter, reverse) {
-    const quarters = Math.round((this.target.yaw - REST.yaw) / QUARTER)
-    const move = FACE_MOVES[faceInView(letter, quarters)]
-    if (move) this.play(reverse ? invert(move) : move)
+    if (!FACE_MOVES[letter]) return
+    // R is whichever side is on the right as the cube is held now.
+    const { axis, layer } = FACE_MOVES[letter]
+    const side = AXES[axis].clone().multiplyScalar(layer).applyQuaternion(this.held.clone().invert())
+    const move = Object.values(FACE_MOVES).find((m) => side.dot(AXES[m.axis]) * m.layer > 0.5)
+    this.play(reverse ? invert(move) : move)
   }
 
   // The turn that leads home. A full scramble gets no hints.
@@ -439,11 +517,10 @@ export class CubeScene {
     this.options.onSolved?.({ moves: this.moves, seconds })
     if (this.options.reducedMotion) return
     this.spinning = true
-    const from = { yaw: this.yaw, pitch: this.pitch }
+    const from = this.root.quaternion.clone()
     const home = this.cubies.map((c) => c.position.clone())
     await this.tween(1300, (t) => {
-      this.yaw = from.yaw + (Math.PI * 2 + REST.yaw - from.yaw) * t
-      this.pitch = from.pitch + (REST.pitch - from.pitch) * t
+      this.view = from.clone().slerp(REST_VIEW, t).premultiply(about('y', Math.PI * 2 * t))
       const spread = 1 + Math.sin(t * Math.PI) * 0.22
       this.cubies.forEach((c, i) => c.position.copy(home[i]).multiplyScalar(spread))
     }, easeInOut)
@@ -460,13 +537,15 @@ export class CubeScene {
     this.raycaster.setFromCamera(this.pointer(e), this.camera)
     const [hit] = this.raycaster.intersectObjects(this.cubies, true)
     if (!hit) return null
-    const inverse = this.root.getWorldQuaternion(new Quaternion()).invert()
     const point = this.root.worldToLocal(hit.point.clone())
-    // Work from the cube's outer faces, so rounded edges still read cleanly.
-    const axis = ['x', 'y', 'z'].reduce((a, b) => (Math.abs(point[b]) > Math.abs(point[a]) ? b : a))
-    const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(inverse)
-    const side = AXES[axis].clone().multiplyScalar(Math.sign(point[axis]) || 1)
-    return normal.dot(side) > 0.2 ? { point, normal: side, axis } : null
+    const eye = this.root.worldToLocal(this.camera.position.clone())
+    // Take the outer face nearest the touch, of those facing the viewer. Working
+    // from the cube, not the part that was hit, means gaps and edges count too.
+    const [axis] = ['x', 'y', 'z']
+      .filter((a) => Math.abs(eye[a]) > 1.5 && eye[a] * point[a] > 0)
+      .sort((a, b) => Math.abs(point[b]) - Math.abs(point[a]))
+    if (!axis) return null
+    return { point, normal: AXES[axis].clone().multiplyScalar(Math.sign(point[axis])), axis }
   }
 
   // Pixels that one unit along a cube-local direction covers on screen.
@@ -479,47 +558,60 @@ export class CubeScene {
     return toScreen(point.clone().add(direction)).sub(toScreen(point))
   }
 
+  onMenu = (e) => e.preventDefault()
+
   onDown = (e) => {
-    if (this.drag || this.solved || e.button > 0) return
+    if (this.solved || e.target.closest('a, button')) return
     this.lastInput = performance.now()
+    this.spin.set(0, 0) // a touch catches a cube that is still rolling
+    this.goal = null
+    this.pointers.set(e.pointerId, new Vector2(e.clientX, e.clientY))
+    this.surface.setPointerCapture(e.pointerId)
+    if (this.drag) {
+      // A second finger means the whole cube, wherever the first one landed.
+      if (this.drag.unit) this.release(0)
+      this.drag = { orbit: true, time: e.timeStamp }
+      return
+    }
     this.stopNudge()
     if (!this.locked) this.finish()
     if (this.solved) return
-    const hit = this.locked || this.active ? null : this.hit(e)
-    this.drag = {
-      id: e.pointerId,
-      start: new Vector2(e.clientX, e.clientY),
-      last: new Vector2(e.clientX, e.clientY),
-      time: performance.now(),
-      hit,
-      orbit: !hit,
-    }
-    this.canvas.setPointerCapture(e.pointerId)
+    const turnable = !this.locked && !this.active && e.button === 0 && e.target === this.canvas
+    const hit = turnable ? this.hit(e) : null
+    this.drag = { start: new Vector2(e.clientX, e.clientY), time: e.timeStamp, hit, orbit: !hit }
   }
 
   onMove = (e) => {
     const d = this.drag
+    const last = this.pointers.get(e.pointerId)
     if (!d) this.hoveredAt = performance.now()
-    if (!d || d.id !== e.pointerId) return
+    if (!d || !last) return
     const now = new Vector2(e.clientX, e.clientY)
+    this.pointers.set(e.pointerId, now)
     this.lastInput = performance.now()
     if (d.orbit) {
-      this.target.yaw += (now.x - d.last.x) * 0.008
-      this.target.pitch = MathUtils.clamp(this.target.pitch + (now.y - d.last.y) * 0.008, -1.2, 1.2)
-      d.last = now
+      const step = now.clone().sub(last).divideScalar(this.pointers.size)
+      if (!this.spinning) this.roll(step.x, step.y)
+      // Average the speed over the last few moves, for the throw on release.
+      const dt = Math.max(e.timeStamp - d.time, 1)
+      this.spin.lerp(step.divideScalar(dt), Math.min(dt / 40, 1))
+      d.time = e.timeStamp
       return
     }
     const delta = now.clone().sub(d.start)
     if (!d.unit) {
-      if (delta.length() < 6) return
-      const options = ['x', 'y', 'z']
+      const length = delta.length()
+      if (length < 6) return
+      const [best, other] = ['x', 'y', 'z']
         .filter((a) => a !== d.hit.axis)
         .map((a) => {
           const screen = this.project(d.hit.point, AXES[a])
           return { along: AXES[a], screen, match: Math.abs(screen.clone().normalize().dot(delta)) }
         })
         .sort((a, b) => b.match - a.match)
-      const { along, screen } = options[0]
+      // Between two directions, wait for a little more before choosing.
+      if (length < 16 && best.match < other.match * 1.35) return
+      const { along, screen } = best
       const spin = d.hit.normal.clone().cross(along)
       const axis = ['x', 'y', 'z'].find((a) => Math.abs(spin[a]) > 0.5)
       d.sign = Math.sign(spin[axis])
@@ -531,17 +623,24 @@ export class CubeScene {
     }
     // Arc length over radius, so the layer stays under the pointer.
     const travel = delta.dot(d.unit) / d.unit.lengthSq()
-    const angle = MathUtils.clamp((travel / 1.5) * GEAR * d.sign, -QUARTER, QUARTER)
-    const t = performance.now()
-    d.velocity = (angle - this.active.angle) / Math.max(t - d.time, 1)
-    d.time = t
+    const angle = MathUtils.clamp((travel / 1.5) * GEAR * d.sign, -2 * QUARTER, 2 * QUARTER)
+    d.velocity = (angle - this.active.angle) / Math.max(e.timeStamp - d.time, 1)
+    d.time = e.timeStamp
     this.rotateActive(angle)
   }
 
   onUp = (e) => {
+    if (!this.pointers.delete(e.pointerId)) return
     const d = this.drag
-    if (!d || d.id !== e.pointerId) return
+    if (!d || this.pointers.size) return
     this.drag = null
+    if (d.orbit) {
+      // Let go while moving and it keeps rolling; pause first and it stays put.
+      const paused = e.timeStamp - d.time > 60
+      if (paused || this.spinning || this.options.reducedMotion || e.type === 'pointercancel') this.spin.set(0, 0)
+      if (!this.spinning && this.spin.lengthSq() <= 0.0001) this.level()
+      return
+    }
     if (!d.unit) return
     const { axis, layer, angle } = this.active
     const way = Math.sign(angle)
@@ -550,10 +649,13 @@ export class CubeScene {
       next?.axis === axis &&
       next.layer === layer &&
       (next.turns === 2 || next.turns === (way > 0 ? 1 : 3))
-    const recent = performance.now() - d.time < 80
-    const flicked = recent && (d.velocity ?? 0) * way > 0.0015 && Math.abs(angle) > 0.1
-    const far = Math.abs(angle) > (this.hard ? EVEN : helps ? HELPFUL : OTHER)
-    const turns = e.type !== 'pointercancel' && (far || flicked) ? way : 0
+    const whole = Math.floor(Math.abs(angle) / QUARTER)
+    const rest = Math.abs(angle) - whole * QUARTER
+    const recent = e.timeStamp - d.time < 80
+    const flicked = !whole && recent && (d.velocity ?? 0) * way > 0.0015 && rest > 0.1
+    // Past a quarter turn, only a clear second one counts.
+    const far = rest > (whole ? QUARTER / 2 : this.hard ? EVEN : helps ? HELPFUL : OTHER)
+    const turns = e.type === 'pointercancel' ? 0 : way * (whole + (far || flicked ? 1 : 0))
     this.settle(turns, this.options.reducedMotion ? 1 : 180, easeOut)
   }
 
@@ -561,10 +663,11 @@ export class CubeScene {
     this.disposed = true
     cancelAnimationFrame(this.frame)
     this.observer.disconnect()
-    this.canvas.removeEventListener('pointerdown', this.onDown)
-    this.canvas.removeEventListener('pointermove', this.onMove)
-    this.canvas.removeEventListener('pointerup', this.onUp)
-    this.canvas.removeEventListener('pointercancel', this.onUp)
+    this.surface.removeEventListener('pointerdown', this.onDown)
+    this.surface.removeEventListener('pointermove', this.onMove)
+    this.surface.removeEventListener('pointerup', this.onUp)
+    this.surface.removeEventListener('pointercancel', this.onUp)
+    this.canvas.removeEventListener('contextmenu', this.onMenu)
     this.scene.traverse((o) => {
       o.geometry?.dispose()
       o.material?.map?.dispose()
