@@ -8,7 +8,7 @@ export const PORTFOLIO_PATH = '/portfolio'
 
 // Only the published site counts, not previews or local copies.
 export function countVisit() {
-  if (location.host !== new URL(import.meta.env.VITE_SITE_URL).host) return
+  if (!import.meta.env.VITE_COUNT_VISITS) return
   const query = new URLSearchParams({
     p: PORTFOLIO_PATH,
     t: 'Portfolio',
