@@ -8,6 +8,8 @@ import { href } from '../router.js'
 import marathon from '../assets/img/marathon.webp'
 import awe from '../assets/img/awe.webp'
 
+const featured = ['localheart', 'campus', 'pokeble'].map((id) => codeProjects.find((p) => p.id === id))
+
 export default function Home({ still }) {
   return (
     <>
@@ -19,7 +21,7 @@ export default function Home({ still }) {
           <a className="text-link" href={href('code')}>All code projects</a>
         </div>
         <div className="projects">
-          {codeProjects.slice(0, 3).map((p, i) => (
+          {featured.map((p, i) => (
             <CodeCard key={p.id} project={p} className={i === 0 ? 'wide' : ''} />
           ))}
         </div>

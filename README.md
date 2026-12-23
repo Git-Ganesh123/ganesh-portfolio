@@ -1,6 +1,6 @@
 # Ganesh's portfolio
 
-React and Vite. The landing page is a three.js Rubik's cube, two or three moves from solved.
+React and Vite. The landing page is a three.js Rubik's cube, two or three moves from solved. "Too easy" swaps in a full scramble.
 
 ```
 npm install
@@ -9,10 +9,13 @@ npm run dev
 
 - Projects, jobs, art and skills live in `src/data.js`.
 - Company logos go in `src/assets/logos/`, named after the job id (`novicate.png`, `phoenixdx.svg`). Without one, the site shows initials.
+- Visits are counted with GoatCounter (`src/visits.js`). The footer shows the portfolio's total, and a project with a `visits` path shows its own.
 
 ## Hosting on GitHub Pages
 
+On hold while the site is on Vercel, so the workflow only runs by hand. To switch over:
+
 1. In the repository, open Settings > Pages and set Source to **GitHub Actions**. This is needed once.
-2. Every push to `main` then builds and publishes the site through `.github/workflows/deploy.yml`.
+2. In `.github/workflows/deploy.yml`, add `push: { branches: [main] }` under `on:`. Every push to `main` then builds and publishes the site.
 
 For a custom domain, add it in Settings > Pages, then change `PAGES_URL` in `vite.config.js` so link previews use it. Nothing else depends on the address.

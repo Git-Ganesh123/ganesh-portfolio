@@ -1,9 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Needs Settings > Pages > Source set to "GitHub Actions" once.
+# On hold while the site lives on Vercel. To use it, set Settings > Pages > Source
+# to "GitHub Actions" once, then add `push: { branches: [main] }` below.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

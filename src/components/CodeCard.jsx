@@ -1,6 +1,7 @@
 import Magnetic from './Magnetic.jsx'
 import Reveal from './Reveal.jsx'
 import Tags from './Tags.jsx'
+import Visits from './Visits.jsx'
 import { ArrowOut, GitHub } from './Icons.jsx'
 
 export default function CodeCard({ project: p, className = '', eager = false }) {
@@ -21,7 +22,10 @@ export default function CodeCard({ project: p, className = '', eager = false }) 
       <div className="project-body">
         <div className="project-head">
           <h2>{p.title}</h2>
-          <span className="muted">{p.date}</span>
+          <span className="project-meta muted">
+            {p.visits && <Visits path={p.visits} />}
+            <span>{p.date}</span>
+          </span>
         </div>
         <p className="project-line">{p.line}</p>
         <p className="muted">{p.description}</p>

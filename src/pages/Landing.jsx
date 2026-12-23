@@ -10,6 +10,8 @@ const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 const remaining = (left) =>
   left > 6 ? 'A few moves to go.' : `${words[left]} ${left === 1 ? 'move' : 'moves'} to go.`
 
+const LOOK = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
+
 const SHOW_MS = 800
 const GLITCH_MS = 820
 
@@ -22,6 +24,8 @@ export default function Landing() {
   const reduced = useReducedMotion()
   const [phase, setPhase] = useState(played || reduced ? 'locked' : 'open') // open, glitch, locked
   const [left, setLeft] = useState(null)
+  const [moves, setMoves] = useState(0)
+  const [hard, setHard] = useState(false)
   const [result, setResult] = useState(null)
   const [failed, setFailed] = useState(false)
   const locked = phase === 'locked'
@@ -48,8 +52,14 @@ export default function Landing() {
         if (cancelled) return
         scene.current = new CubeScene(canvas.current, {
           reducedMotion: Boolean(reduced),
-          onReady: ({ left }) => setLeft(left),
-          onChange: ({ left }) => setLeft(left),
+          onReady: ({ left }) => {
+            setLeft(left)
+            setMoves(0)
+          },
+          onChange: ({ left, moves }) => {
+            setLeft(left)
+            setMoves(moves)
+          },
           onSolved: setResult,
         })
       })
@@ -70,11 +80,25 @@ export default function Landing() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (LOOK[e.key]) {
+        e.preventDefault()
+        scene.current?.look(...LOOK[e.key])
+        return
+      }
       scene.current?.playFace(e.key.toUpperCase(), e.shiftKey)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  const swapDifficulty = () => {
+    if (!scene.current?.setHard(!hard)) return
+    setHard(!hard)
+    // With reduced motion the new scramble is ready at once, and has reported in.
+    if (!reduced) setLeft(null)
+  }
+
+  const busy = left === null || Boolean(result)
 
   return (
     <div className="landing" data-phase={phase} data-solved={Boolean(result)}>
@@ -105,7 +129,12 @@ export default function Landing() {
             ) : failed ? (
               'The cube needs WebGL, which this browser has turned off.'
             ) : left === null ? (
-              'Watch how it gets scrambled.'
+              hard ? 'Fair enough. Here’s a proper scramble.' : 'Watch how it gets scrambled.'
+            ) : hard ? (
+              <>
+                <strong>{moves ? `${moves} ${moves === 1 ? 'move' : 'moves'} so far.` : 'Fully scrambled, no hints.'}</strong>{' '}
+                Swipe a row to turn it, or drag outside the cube to see the other sides.
+              </>
             ) : (
               <>
                 <strong>{remaining(left)}</strong> Swipe a row to turn it, or drag outside the cube to
@@ -116,19 +145,24 @@ export default function Landing() {
         </div>
 
         <div className="landing-stage">
-          <canvas key={String(reduced)} ref={canvas} role="img" aria-label="An interactive Rubik’s cube, a few moves from solved" />
+          <canvas key={String(reduced)} ref={canvas} role="img" aria-label={`An interactive Rubik’s cube, ${hard ? 'fully scrambled' : 'a few moves from solved'}`} />
         </div>
 
         <div className="actions">
-          {!failed && (
+          {!failed && !hard && (
             <Magnetic
               as="button"
               type="button"
               className="glass"
-              disabled={left === null || Boolean(result)}
+              disabled={busy}
               onClick={() => scene.current?.playNext()}
             >
               Play a move for me
+            </Magnetic>
+          )}
+          {!failed && (
+            <Magnetic as="button" type="button" className="glass" disabled={busy} onClick={swapDifficulty}>
+              {hard ? 'Too hard' : 'Too easy'}
             </Magnetic>
           )}
           <Magnetic href={href('home')} className={failed ? 'primary' : 'quiet'}>
