@@ -1,23 +1,26 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { MotionConfig, useReducedMotion } from 'framer-motion'
 import { pages } from './data.js'
-import { scrollToSection, takeInPlace, takeSection, useRoute } from './router.js'
-import CellTransition, { COVER_MS } from './components/CellTransition.jsx'
+import { takeInPlace, useRoute } from './router.js'
+import Backdrop from './components/Backdrop.jsx'
 import Footer from './components/Footer.jsx'
 import Nav from './components/Nav.jsx'
+import PaintTransition, { COVER_MS } from './components/PaintTransition.jsx'
 import Landing from './pages/Landing.jsx'
 import Home from './pages/Home.jsx'
+import Experience from './pages/Experience.jsx'
 import Code from './pages/Code.jsx'
 import Art from './pages/Art.jsx'
 import Design from './pages/Design.jsx'
+import Contact from './pages/Contact.jsx'
 
-const views = { cube: Landing, home: Home, code: Code, art: Art, design: Design }
+const views = { cube: Landing, home: Home, experience: Experience, code: Code, art: Art, design: Design, contact: Contact }
 const labelOf = (key) => pages.find((p) => p.key === key)?.label ?? 'Cube'
 
 export default function App() {
   const route = useRoute()
   const reduced = useReducedMotion()
-  // `shown` lags `route` while the cells close over the old page.
+  // `shown` lags `route` while the brush strokes cover the old page.
   const [shown, setShown] = useState(route)
   const [entered, setEntered] = useState(false)
   const main = useRef(null)
@@ -44,8 +47,6 @@ export default function App() {
       first.current = false
       return
     }
-    const section = takeSection()
-    if (section && scrollToSection(section, true)) return
     window.scrollTo({ top: 0, behavior: 'instant' })
     main.current?.focus({ preventScroll: true })
   }, [shown])
@@ -54,13 +55,13 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="backdrop" aria-hidden="true" />
+      <Backdrop page={shown} />
       {shown !== 'cube' && <Nav route={route} />}
       <main key={shown} ref={main} tabIndex={-1} className={`page page-${shown}`} data-page={shown}>
         <View still={entered} />
       </main>
-      {shown !== 'cube' && <Footer />}
-      {!reduced && <CellTransition covering={route !== shown} page={route} label={labelOf(route)} />}
+      {shown !== 'cube' && shown !== 'home' && <Footer page={shown} />}
+      {!reduced && <PaintTransition covering={route !== shown} label={labelOf(route)} />}
     </MotionConfig>
   )
 }
