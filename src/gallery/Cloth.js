@@ -61,8 +61,11 @@ export class Cloth {
     this.canvas = canvas
     this.options = { onFall, onGone }
     this.h = 1 / ratio
-    this.width = 1.07
-    this.long = this.h + 0.055
+    // The same small overhang on every piece, whatever its shape.
+    const over = Math.min(1, this.h)
+    this.rise = 0.025 * over
+    this.width = 1 + 0.035 * over
+    this.long = this.h + 0.05 * over
     this.ny = Math.max(18, Math.round((NX * this.long) / (this.width * 1.2)))
     this.view = { left: -0.5 - MARGIN.side, right: 0.5 + MARGIN.side, top: this.h / 2 + MARGIN.top, bottom: -this.h / 2 - MARGIN.bottom }
 
@@ -156,7 +159,7 @@ export class Cloth {
         const u = col / NX
         const v = r / this.ny
         p[i * 3] = (u - 0.5) * this.width
-        p[i * 3 + 1] = this.h / 2 + 0.03 - r * dy
+        p[i * 3 + 1] = this.h / 2 + this.rise - r * dy
         p[i * 3 + 2] = FRAME + 0.05 + fold(u, v) * (0.022 + 0.045 * Math.min(1, v * 2.2))
         if (r === 0) this.pins.set(i, [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]])
         if (col < NX) links.push(i, i + 1, dx, 0.8)
@@ -290,7 +293,7 @@ export class Cloth {
         if (p[i + 2] < back) p[i + 2] = back
         // At rest it hangs straight, clear of its neighbours and their labels.
         if (this.falling || held) continue
-        const over = Math.abs(p[i]) - this.width / 2 - 0.015
+        const over = Math.abs(p[i]) - this.width / 2 - 0.005
         if (over > 0) p[i] -= Math.sign(p[i]) * over * 0.3
       }
     }

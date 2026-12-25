@@ -329,15 +329,16 @@ main:focus { outline: none; }
 
 /* ── Experience ─────────────────────────────────────────── */
 
-.rail { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 40px); align-items: start; }
-.rail-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 72px; }
-.scroll { position: relative; padding-bottom: 40px; }
+.rail { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(40px, 4.6vw, 68px); }
+/* Every canvas in a row is cut to the same length, so they open to one line. */
+.scroll { position: relative; display: flex; flex-direction: column; padding-bottom: 40px; }
 .scroll-rod { position: relative; z-index: 2; display: block; height: 10px; margin: 0 -8px; border-radius: 5px; background: linear-gradient(#ecd49c, #b98f4e 60%, #96703a); box-shadow: 0 5px 8px -4px rgb(18 26 43 / 0.4); }
-.scroll-hang { position: relative; }
-.scroll-sheet { background: linear-gradient(rgb(18 26 43 / 0.09), transparent 14px), linear-gradient(90deg, #f4f5f8, var(--sheet) 12% 88%, #f1f3f6); }
-.scroll-peek { display: grid; align-content: end; gap: 6px; min-height: 212px; padding: 30px 24px 24px; }
-.rail-wide .scroll-peek { min-height: 136px; }
+.scroll-hang { position: relative; flex: 1; display: grid; }
+.scroll-sheet { display: grid; grid-template-rows: auto 1fr; background: linear-gradient(rgb(18 26 43 / 0.09), transparent 14px), linear-gradient(90deg, #f4f5f8, var(--sheet) 12% 88%, #f1f3f6); }
+.scroll-peek { display: grid; align-content: start; gap: 6px; min-height: 212px; padding: 30px 24px 24px; }
 .scroll h2 { font-size: var(--step-title); }
+/* No logo: the name still lines up with the others. */
+.scroll-peek > h2:first-child { margin-top: 66px; }
 .scroll-more { padding: 6px 24px 44px; }
 .scroll-more, .scroll-more p { color: var(--ink-soft); }
 .scroll-more > * { opacity: 0; translate: 0 8px; transition: opacity 300ms ease-out, translate 450ms var(--ease); }
@@ -382,13 +383,11 @@ main:focus { outline: none; }
 
 /* ── Art ────────────────────────────────────────────── */
 
-.gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(40px, 6vw, 80px) clamp(20px, 3vw, 40px); align-items: end; }
-.piece-idol { grid-column: 1 / 6; }
-.piece-awe { grid-column: 7 / 13; }
-.piece-room { grid-column: 1 / 8; }
-.piece-paper { grid-column: 8 / 13; }
-.piece-creation { grid-column: 3 / 11; }
-.piece figcaption { display: grid; gap: 2px; padding-top: clamp(30px, 3.4vw, 44px); }
+/* Hung in rows: each piece is as wide as its shape needs for all of them to be
+   the same height. The gap leaves room for a cover to hang past its frame. */
+.gallery { display: flex; flex-wrap: wrap; gap: clamp(56px, 7vw, 96px); }
+.piece { flex: var(--ratio) 1 calc(var(--ratio) * 28%); min-width: 0; }
+.piece figcaption { display: grid; gap: 2px; padding-top: clamp(38px, 3.8vw, 54px); }
 .piece figcaption strong { font: 400 1.25rem / 1.2 var(--display); letter-spacing: -0.01em; }
 .lightbox {
   position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 20px;
@@ -406,8 +405,9 @@ main:focus { outline: none; }
 
 .page-design, .page-art { overflow-x: clip; }
 .cases { display: grid; gap: clamp(72px, 14vh, 150px); }
-.case { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: end; }
-.case-aerox { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
+/* Both works hang at one height. */
+.case { display: grid; grid-template-columns: calc(var(--ratio) * 36%) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: end; }
+.case-aerox { grid-template-columns: minmax(0, 1fr) calc(var(--ratio) * 36%); }
 .case-aerox .draped { order: 1; }
 .case .wall-label > p:not(.medium) { font-size: 1.0625rem; }
 .case h2 { font-size: var(--step-section); }
@@ -442,11 +442,10 @@ main:focus { outline: none; }
 
   /* The rail runs off the side, so each scroll keeps a comfortable width. */
   .rail {
-    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(300px, 76vw); gap: 32px;
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(300px, 76vw); gap: 40px;
     margin-inline: calc(-1 * clamp(20px, 4vw, 56px)); padding: 6px clamp(20px, 4vw, 56px) 0; scroll-padding-inline: clamp(20px, 4vw, 56px);
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
   }
-  .rail-wide { margin-top: 40px; grid-auto-columns: min(440px, 82vw); }
   .scroll { scroll-snap-align: start; }
 }
 
@@ -473,8 +472,9 @@ main:focus { outline: none; }
 
   .frame { border-width: 7px; outline-offset: -8px; }
   .contact ul { grid-template-columns: minmax(0, 1fr); }
-  .gallery { grid-template-columns: minmax(0, 1fr); }
-  .piece { grid-column: 1; }
+  .piece { flex-basis: 100%; }
+  /* Room for the covers to hang inside the screen. */
+  .piece, .case { padding-inline: 14px; }
   .lightbox-panel { flex-direction: column; align-items: stretch; gap: 12px; }
   .lightbox-controls { justify-content: space-between; }
 }

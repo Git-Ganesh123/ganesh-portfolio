@@ -27,7 +27,7 @@ export default function Experience() {
         Every role is a rolled canvas. Pull one down to see the rest of it.
       </RoomHead>
 
-      <section className="rail" aria-label="Work">
+      <section className="rail" aria-label="Work, education and skills">
         {jobs.map((job, i) => (
           <Scroll
             key={job.id}
@@ -49,9 +49,6 @@ export default function Experience() {
             </p>
           </Scroll>
         ))}
-      </section>
-
-      <section className="rail rail-wide" aria-label="Education and skills">
         <Scroll
           name="education"
           {...scroll('education', 4)}

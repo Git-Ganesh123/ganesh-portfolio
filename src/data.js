@@ -135,6 +135,15 @@ export const artProjects = [
     medium: 'Acrylic on plywood',
   },
   {
+    id: 'paper',
+    title: 'Hyperrealism',
+    description: 'My first successful attempt at hyperrealism, using only HB pencils.',
+    image: paper,
+    size: [1179, 1462],
+    date: '2024',
+    medium: 'Pencil',
+  },
+  {
     id: 'room',
     title: 'AI Visualised',
     description:
@@ -143,15 +152,6 @@ export const artProjects = [
     size: [1179, 1272],
     date: '2023',
     medium: 'Graphite pencil',
-  },
-  {
-    id: 'paper',
-    title: 'Hyperrealism',
-    description: 'My first successful attempt at hyperrealism, using only HB pencils.',
-    image: paper,
-    size: [1179, 1462],
-    date: '2024',
-    medium: 'Pencil',
   },
   {
     id: 'creation',
