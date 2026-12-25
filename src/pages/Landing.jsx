@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import Backdrop from '../components/Backdrop.jsx'
 import Hero from '../components/Hero.jsx'
 import Nav from '../components/Nav.jsx'
 import Magnetic from '../components/Magnetic.jsx'
@@ -118,6 +119,7 @@ export default function Landing() {
     <div className="landing" data-phase={phase} data-solved={Boolean(result)}>
       <div className="behind" aria-hidden="true" inert="">
         <div className="behind-layer behind-base">
+          <Backdrop page="home" />
           <Nav route="home" />
           <Hero still />
         </div>

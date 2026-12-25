@@ -19,11 +19,14 @@ export const EMAIL = 'ganeshmb05@gmail.com'
 export const PHONE = '+61 460 968 864'
 export const WCA = 'https://www.worldcubeassociation.org/persons/2014BHAT07'
 
+// `invite` is the line on the page's door on the home view.
 export const pages = [
   { key: 'home', label: 'Home' },
-  { key: 'code', label: 'Code' },
-  { key: 'art', label: 'Art' },
-  { key: 'design', label: 'Design' },
+  { key: 'experience', label: 'Experience', invite: 'Unroll it' },
+  { key: 'code', label: 'Code', invite: 'Paint it' },
+  { key: 'art', label: 'Art', invite: 'Draw it' },
+  { key: 'design', label: 'Design', invite: 'Unveil it' },
+  { key: 'contact', label: 'Contact', invite: 'Say hello' },
 ]
 
 export const codeProjects = [

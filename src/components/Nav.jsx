@@ -1,17 +1,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { GITHUB, LINKEDIN, pages } from '../data.js'
-import { href, openExperience, scrollToSection } from '../router.js'
+import { href } from '../router.js'
 import { CubeMark, GitHub, LinkedIn } from './Icons.jsx'
-
-// Pages, plus the two sections people look for most.
-const [home, ...others] = pages
-const items = [
-  home,
-  { key: 'experience', label: 'Experience', open: openExperience },
-  ...others,
-  { key: 'contact', label: 'Contact', open: () => scrollToSection('contact') },
-]
 
 const Cell = () => (
   <motion.span
@@ -33,23 +24,18 @@ export default function Nav({ route }) {
         <span>Ganesh</span>
       </a>
       <nav className="menu glass" aria-label="Main" onPointerLeave={() => setHovered(null)}>
-        {items.map(({ key, label, open }) => {
-          const Item = open ? 'button' : 'a'
-          return (
-            <Item
-              key={key}
-              {...(open
-                ? { type: 'button', onClick: open }
-                : { href: href(key), 'aria-current': route === key ? 'page' : undefined })}
-              data-lit={lit === key}
-              data-page={open ? 'home' : key}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(key)}
-            >
-              {lit === key && <Cell />}
-              <span className="menu-label">{label}</span>
-            </Item>
-          )
-        })}
+        {pages.map(({ key, label }) => (
+          <a
+            key={key}
+            href={href(key)}
+            aria-current={route === key ? 'page' : undefined}
+            data-lit={lit === key}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(key)}
+          >
+            {lit === key && <Cell />}
+            <span className="menu-label">{label}</span>
+          </a>
+        ))}
       </nav>
       <div className="social">
         <a className="icon-button glass" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">
