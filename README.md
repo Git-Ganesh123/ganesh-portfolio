@@ -18,4 +18,4 @@ On hold while the site is on Vercel, so the workflow only runs by hand. To switc
 1. In the repository, open Settings > Pages and set Source to **GitHub Actions**. This is needed once.
 2. In `.github/workflows/deploy.yml`, add `push: { branches: [main] }` under `on:`. Every push to `main` then builds and publishes the site.
 
-For a custom domain, add it in Settings > Pages, then change `PAGES_URL` in `vite.config.js` so link previews use it. Nothing else depends on the address.
+The site's address is ganeshbhat.dev. To keep it on GitHub Pages, add the domain in Settings > Pages and point its DNS records there instead of at Vercel. Link previews and the canonical link take the address from `vite.config.js`; nothing else depends on it.
