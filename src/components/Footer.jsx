@@ -14,7 +14,7 @@ export default function Footer({ page }) {
         <Visits path={PORTFOLIO_PATH} suffix=" to this site" />
       </p>
       {next ? (
-        <Magnetic href={href(next.key)} className="next" pull={0.14}>
+        <Magnetic href={href(next.key)} data-page={next.key} className="next" pull={0.14}>
           <span className="muted">Next</span> <strong>{next.label}</strong> <ArrowRight />
         </Magnetic>
       ) : (

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 
-// A picture under a velvet cover, as it would hang before an opening. Pull the
+// A picture under a satin cover, as it would hang before an opening. Pull the
 // cover down or aside and it comes off; a tap or Enter drops it.
 export default function Draped({ src, alt, size, title, done, auto, delay = 0, onDone, onOpen }) {
   const reduced = useReducedMotion()
@@ -61,7 +61,7 @@ export default function Draped({ src, alt, size, title, done, auto, delay = 0, o
   const drop = () => {
     if (falling || !cloth.current) return
     if (!reduced) {
-      cloth.current.fall(true)
+      cloth.current.fall()
       return
     }
     setCovered(false)

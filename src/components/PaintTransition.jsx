@@ -7,7 +7,7 @@ const STEP = 45
 const BANDS = 5
 export const COVER_MS = 380 + STEP * (BANDS - 1)
 
-export default function PaintTransition({ covering, label }) {
+export default function PaintTransition({ covering, page, label }) {
   const side = useRef(-1)
   const was = useRef(covering)
   if (was.current !== covering) {
@@ -15,7 +15,7 @@ export default function PaintTransition({ covering, label }) {
     if (!covering) side.current = -side.current
   }
   return (
-    <div className="strokes" data-covering={covering} style={{ '--at': covering ? 0 : side.current }} aria-hidden="true">
+    <div className="strokes" data-covering={covering} data-page={page} style={{ '--at': covering ? 0 : side.current }} aria-hidden="true">
       {Array.from({ length: BANDS }, (_, i) => (
         <div key={i} style={{ transitionDelay: `${i * STEP}ms` }} />
       ))}

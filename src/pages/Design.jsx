@@ -11,7 +11,7 @@ export default function Design() {
   return (
     <div className="wrap">
       <RoomHead title="Design" room={room} past="unveiled" action="Unveil them all" reset="Cover them again">
-        Product, brand and web work for real companies, kept under velvet until you arrive. Pull a cover away.
+        Product, brand and web work for real companies, kept under satin until you arrive. Pull a cover away.
       </RoomHead>
       <div className="cases" key={room.round}>
         {designProjects.map((p, i) => (
