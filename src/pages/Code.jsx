@@ -41,7 +41,7 @@ function useLettering(lines) {
 }
 
 function Project({ project: p, room, order }) {
-  const wide = order === 0 || order === codeProjects.length - 1
+  const wide = order === 0 // the main one; the rest hang in pairs
   const lettering = useLettering(p.rules)
   const src = p.image ?? lettering
   const size = p.size ?? [1600, 900]
