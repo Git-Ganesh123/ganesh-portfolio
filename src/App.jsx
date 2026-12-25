@@ -61,7 +61,7 @@ export default function App() {
         <View still={entered} />
       </main>
       {shown !== 'cube' && shown !== 'home' && <Footer page={shown} />}
-      {!reduced && <PaintTransition covering={route !== shown} label={labelOf(route)} />}
+      {!reduced && <PaintTransition covering={route !== shown} page={route} label={labelOf(route)} />}
     </MotionConfig>
   )
 }

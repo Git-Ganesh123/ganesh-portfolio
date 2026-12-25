@@ -30,6 +30,7 @@ export default function Nav({ route }) {
             href={href(key)}
             aria-current={route === key ? 'page' : undefined}
             data-lit={lit === key}
+            data-page={key}
             onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(key)}
           >
             {lit === key && <Cell />}

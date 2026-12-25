@@ -20,7 +20,8 @@ export default function Hero({ still = false }) {
     <motion.section className="hero wrap" variants={stagger} initial={still ? false : 'hidden'} animate="shown">
       <div className="hero-copy">
         <motion.h1 variants={rise}>
-          Ganesh <em>develops</em>, <em>draws</em> and <em>designs</em>.
+          Ganesh <em data-page="code">develops</em>, <em data-page="art">draws</em> and{' '}
+          <em data-page="design">designs</em>.
         </motion.h1>
         <motion.p className="lead" variants={rise}>
           I study Computing and Software Systems at the University of Melbourne. I like making
@@ -35,9 +36,10 @@ export default function Hero({ still = false }) {
         {pages
           .filter((p) => p.invite)
           .map((p) => (
-            <Magnetic key={p.key} href={href(p.key)} className="door glass" pull={0.14}>
+            <Magnetic key={p.key} href={href(p.key)} data-page={p.key} className="door glass" pull={0.14}>
               <strong>{p.label}</strong>
               <span>{p.invite}</span>
+              <i aria-hidden="true" />
             </Magnetic>
           ))}
       </motion.nav>
