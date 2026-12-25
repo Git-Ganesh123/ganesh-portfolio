@@ -1,84 +1,55 @@
 import { LinkedIn } from '../components/Icons.jsx'
 import JobLogo, { isCurrent } from '../components/JobLogo.jsx'
 import Magnetic from '../components/Magnetic.jsx'
+import Reveal from '../components/Reveal.jsx'
 import { education, jobs, LINKEDIN, skills } from '../data.js'
+import Easel from '../gallery/Easel.jsx'
 import RoomHead from '../gallery/RoomHead.jsx'
-import Scroll from '../gallery/Scroll.jsx'
-import { useRoom } from '../gallery/room.js'
-
-const ids = [...jobs.map((j) => j.id), 'education', 'skills']
 
 const month = (ym) =>
   new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 
-export default function Experience() {
-  const room = useRoom(ids)
-  const scroll = (id, i) => ({
-    open: room.done.has(id),
-    auto: room.all,
-    delay: i * 0.09,
-    onOpen: () => room.finish(id),
-    onClose: () => room.cover(id),
-  })
+function Board({ children }) {
+  return (
+    <Reveal as="article" className="board">
+      <Easel>{children}</Easel>
+    </Reveal>
+  )
+}
 
+export default function Experience() {
   return (
     <div className="wrap">
-      <RoomHead title="Experience" room={room} past="unrolled" action="Unroll them all" reset="Roll them back up">
-        Every role is a rolled canvas. Pull one down to see the rest of it.
-      </RoomHead>
+      <RoomHead title="Experience">Where I’ve worked, what I study and what I use.</RoomHead>
 
       <section className="rail" aria-label="Work, education and skills">
-        {jobs.map((job, i) => (
-          <Scroll
-            key={job.id}
-            name={job.company}
-            {...scroll(job.id, i)}
-            peek={
-              <>
-                <JobLogo job={job} />
-                <h2>{job.company}</h2>
-                <p>{job.role}</p>
-              </>
-            }
-          >
+        {jobs.map((job) => (
+          <Board key={job.id}>
+            <JobLogo job={job} />
+            <h2>{job.company}</h2>
+            <p className="board-role">{job.role}</p>
             <p>{job.description}</p>
-            <p className="scroll-date">
+            <p className="board-date">
               {month(job.from)} – {month(job.to)}
               {isCurrent(job) && <strong>Now</strong>}
-              {job.note && <span className="muted">{job.note}</span>}
+              {job.note && <span>{job.note}</span>}
             </p>
-          </Scroll>
+          </Board>
         ))}
-        <Scroll
-          name="education"
-          {...scroll('education', 4)}
-          peek={
-            <>
-              <h2>Education</h2>
-              <p>Bachelor of Design at the University of Melbourne</p>
-            </>
-          }
-        >
+        <Board>
+          <h2>Education</h2>
           <ul className="entries">
             {education.map((e) => (
               <li key={e.school}>
                 <h3>{e.school}</h3>
                 <p>{e.description}</p>
-                <p className="muted">{e.date}</p>
+                <p>{e.date}</p>
               </li>
             ))}
           </ul>
-        </Scroll>
-        <Scroll
-          name="skills"
-          {...scroll('skills', 5)}
-          peek={
-            <>
-              <h2>Skills</h2>
-              <p>Across code, design and art</p>
-            </>
-          }
-        >
+        </Board>
+        <Board>
+          <h2>Skills</h2>
           <ul className="entries">
             {Object.entries(skills).map(([name, items]) => (
               <li key={name}>
@@ -87,7 +58,7 @@ export default function Experience() {
               </li>
             ))}
           </ul>
-        </Scroll>
+        </Board>
       </section>
 
       <p className="room-end">
