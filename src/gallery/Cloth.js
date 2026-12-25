@@ -4,15 +4,15 @@ import {
   DirectionalLight,
   DoubleSide,
   Mesh,
-  MeshStandardMaterial,
+  MeshPhysicalMaterial,
   OrthographicCamera,
   PlaneGeometry,
-  RepeatWrapping,
   Scene,
+  SRGBColorSpace,
   WebGLRenderer,
 } from 'three'
 
-const NX = 46
+const NX = 40
 const STEP = 1 / 60
 const GRAVITY = -2.6
 const REACH = 0.1 // how close to the pointer the cloth is taken hold of
@@ -21,24 +21,30 @@ const REACH = 0.1 // how close to the pointer the cloth is taken hold of
 // cloth has room to hang over the edges and to fall.
 export const MARGIN = { side: 0.12, top: 0.06, bottom: 0.34 }
 
-function weave() {
+const GOLD = '#a9854f'
+
+// Burgundy velvet: a fine nap, and a thin gold line sewn in above the hem.
+function velvet(h) {
   const c = document.createElement('canvas')
-  c.width = c.height = 64
+  c.width = 512
+  c.height = Math.round(512 * h)
   const ctx = c.getContext('2d')
-  ctx.fillStyle = '#fff'
-  ctx.fillRect(0, 0, 64, 64)
-  for (let i = 0; i < 64; i += 2) {
-    ctx.fillStyle = `rgba(60,74,104,${0.03 + Math.random() * 0.06})`
-    ctx.fillRect(i, 0, 1, 64)
-    ctx.fillStyle = `rgba(60,74,104,${0.03 + Math.random() * 0.06})`
-    ctx.fillRect(0, i, 64, 1)
+  ctx.fillStyle = '#6a1029'
+  ctx.fillRect(0, 0, c.width, c.height)
+  for (let i = 0; i < 9000; i++) {
+    ctx.fillStyle = Math.random() < 0.5 ? 'rgba(20,0,6,0.10)' : 'rgba(190,70,95,0.07)'
+    ctx.fillRect(Math.random() * c.width, Math.random() * c.height, 1, 3 + Math.random() * 5)
   }
+  ctx.fillStyle = GOLD
+  ctx.fillRect(0, c.height - 26, c.width, 3)
+  ctx.fillRect(0, c.height - 19, c.width, 1)
   const texture = new CanvasTexture(c)
-  texture.wrapS = texture.wrapT = RepeatWrapping
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 4
   return texture
 }
 
-// A linen sheet over a picture. The frame is 1 wide and `h` tall, centred on 0.
+// A velvet cover over a picture. The frame is 1 wide and `h` tall, centred on 0.
 // Points move by Verlet integration: position, last position, and links that
 // pull neighbours back to their resting distance.
 export class Cloth {
@@ -53,15 +59,14 @@ export class Cloth {
     const { side, top, bottom } = MARGIN
     this.camera = new OrthographicCamera(-0.5 - side, 0.5 + side, this.h / 2 + top, -this.h / 2 - bottom, 0.1, 10)
     this.camera.position.z = 5
-    const light = new DirectionalLight('#ffffff', 2.5)
-    light.position.set(-2.4, 1.3, 1.7)
-    this.scene.add(light, new AmbientLight('#dfe7f5', 1.25))
+    const light = new DirectionalLight('#fff4ea', 3.1)
+    light.position.set(-2.4, 1.2, 1.25)
+    this.scene.add(light, new AmbientLight('#dfe7f5', 0.62))
 
     this.width = 1.05
     this.geometry = new PlaneGeometry(this.width, this.h * 1.07, NX, this.ny)
-    const map = weave()
-    map.repeat.set(9, 9 * this.h)
-    this.mesh = new Mesh(this.geometry, new MeshStandardMaterial({ color: '#e9edf4', map, roughness: 0.95, side: DoubleSide }))
+    const map = velvet(this.h)
+    this.mesh = new Mesh(this.geometry, new MeshPhysicalMaterial({ map, roughness: 0.82, sheen: 0.6, sheenColor: '#c04a68', sheenRoughness: 0.35, side: DoubleSide }))
     this.mesh.frustumCulled = false
     this.scene.add(this.mesh)
     this.build()
@@ -76,7 +81,7 @@ export class Cloth {
     const cols = NX + 1
     const rows = this.ny + 1
     const p = this.geometry.attributes.position.array
-    const slack = 1.16 // extra cloth across, which has to go into folds
+    const slack = 1.22 // extra cloth across, which has to go into folds
     const dx = (this.width * slack) / NX
     const dy = (this.h * 1.07) / this.ny
     this.pins = new Map()
@@ -85,10 +90,10 @@ export class Cloth {
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c
         const across = c / NX
-        const fold = Math.sin(across * 41 + Math.sin(across * 9) * 1.7) * 0.6 + Math.sin(across * 17 + 1) * 0.4
+        const fold = Math.sin(across * 44 + Math.sin(across * 8) * 1.3) * 0.75 + Math.sin(across * 15 + 1) * 0.25
         p[i * 3] = (across - 0.5) * this.width
         p[i * 3 + 1] = this.h / 2 + 0.022 - r * dy
-        p[i * 3 + 2] = 0.03 + fold * 0.016 * (0.35 + (0.65 * r) / rows)
+        p[i * 3 + 2] = 0.03 + fold * 0.026 * (0.35 + (0.65 * r) / rows)
         if (r === 0) this.pins.set(i, [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]])
         if (c < NX) this.links.push([i, i + 1, dx, 0.7])
         if (r < this.ny) this.links.push([i, i + cols, dy, 1])
@@ -195,9 +200,9 @@ export class Cloth {
     const far = Math.hypot(x - this.held.from[0], y - this.held.from[1])
     // The first tug strains against the hooks; then they let go one by one,
     // nearest the hand first; a proper pull brings the whole cloth away.
-    if (far > 0.34) this.fall()
-    else if (far > 0.1) {
-      const keep = Math.round((NX + 1) * (1 - (far - 0.1) / 0.3))
+    if (far > 0.22) this.fall()
+    else if (far > 0.05) {
+      const keep = Math.round((NX + 1) * (1 - (far - 0.05) / 0.2))
       const byReach = [...this.pins].sort((a, b) => Math.abs(b[1][0] - x) - Math.abs(a[1][0] - x))
       if (byReach.length > keep) this.pins = new Map(byReach.slice(0, keep))
     }
@@ -207,7 +212,7 @@ export class Cloth {
   release() {
     if (!this.held) return
     const { x, y, from } = this.held
-    if (Math.hypot(x - from[0], y - from[1]) > 0.16) this.fall()
+    if (Math.hypot(x - from[0], y - from[1]) > 0.1) this.fall()
     this.held = null
   }
 

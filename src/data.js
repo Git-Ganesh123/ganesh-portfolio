@@ -24,8 +24,8 @@ export const pages = [
   { key: 'home', label: 'Home' },
   { key: 'experience', label: 'Experience', invite: 'Unroll it' },
   { key: 'code', label: 'Code', invite: 'Paint it' },
-  { key: 'art', label: 'Art', invite: 'Draw it' },
-  { key: 'design', label: 'Design', invite: 'Unveil it' },
+  { key: 'art', label: 'Art', invite: 'Unveil it' },
+  { key: 'design', label: 'Design', invite: 'Uncover it' },
   { key: 'contact', label: 'Contact', invite: 'Say hello' },
 ]
 

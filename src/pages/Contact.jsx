@@ -7,7 +7,7 @@ import marathon from '../assets/img/marathon.webp'
 const links = [
   { href: `mailto:${EMAIL}`, label: EMAIL, icon: <Mail size={22} /> },
   { href: `tel:${PHONE.replaceAll(' ', '')}`, label: PHONE, icon: <Phone size={22} /> },
-  { href: LINKEDIN, label: 'LinkedIn', icon: <LinkedIn size={22} /> },
+  { href: LINKEDIN, label: 'LinkedIn', primary: true, icon: <LinkedIn size={22} /> },
   { href: GITHUB, label: 'GitHub', icon: <GitHub size={22} /> },
   { href: WCA, label: 'World Cube Association', icon: <CubeMark /> },
 ]
@@ -23,7 +23,7 @@ export default function Contact() {
         <ul>
           {links.map((l) => (
             <li key={l.label}>
-              <Magnetic href={l.href} {...(l.href.startsWith('https') && { target: '_blank', rel: 'noreferrer' })} className="glass" pull={0.06}>
+              <Magnetic href={l.href} {...(l.href.startsWith('https') && { target: '_blank', rel: 'noreferrer' })} className={l.primary ? 'primary' : 'glass'} pull={0.06}>
                 {l.icon} {l.label} <ArrowOut />
               </Magnetic>
             </li>

@@ -1,26 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { coverCrop, drawSketch } from './sketch.js'
-import { brush, pencil } from './tools.js'
+import { brush } from './brush.js'
 
 const COLS = 22
 const ROWS = 14
-const ENOUGH = 0.6 // how much a visitor covers before the rest fills itself in
-const AUTO_MS = 1150
+const ENOUGH = 0.3 // one pass across is enough; the rest then fills itself in
+const AUTO_MS = 850
 const FADE_MS = 520
 
-const kinds = {
-  brush: { tool: brush, sketch: 1, verb: 'Paint in' },
-  pencil: { tool: pencil, sketch: 0.34, verb: 'Shade in' },
-}
-
-// A picture under a sheet of paper. Working over it with the tool reveals it; a
+// A picture under a sheet of paper. Working over it with the brush reveals it; a
 // tap, a click or Enter has it done. The real <img> is always underneath, so if
 // the canvas can't run the picture simply shows.
 export default function Painting({
-  kind = 'brush', src, alt, size, title, done, auto = false, delay = 0, onDone, onOpen, position = [0.5, 0.3], className = '', style,
+  src, alt, size, title, done, auto = false, delay = 0, onDone, onOpen, position = [0.5, 0.3], className = '', style,
 }) {
-  const { tool: makeTool, sketch, verb } = kinds[kind]
   const reduced = useReducedMotion()
   const box = useRef(null)
   const picture = useRef(null)
@@ -50,8 +44,8 @@ export default function Painting({
         canvas.height = Math.round(height * dpr)
         const ctx = canvas.getContext('2d')
         const crop = coverCrop(image.naturalWidth, image.naturalHeight, width, height, ...position)
-        ctx.drawImage(drawSketch(image, crop, canvas.width, canvas.height, sketch), 0, 0, canvas.width, canvas.height)
-        work.current = { ctx, tool: makeTool(ctx, canvas.width), cells: new Set(), last: null, frame: 0, finishing: false }
+        ctx.drawImage(drawSketch(image, crop, canvas.width, canvas.height), 0, 0, canvas.width, canvas.height)
+        work.current = { ctx, tool: brush(ctx, canvas.width), cells: new Set(), last: null, frame: 0, finishing: false }
       } catch {
         setCovered(false)
         report.current?.()
@@ -176,10 +170,10 @@ export default function Painting({
     <button
       ref={box}
       type="button"
-      className={`painting painting-${kind} ${className}`}
+      className={`painting ${className}`}
       style={style}
       data-covered={covered && !clearing}
-      aria-label={covered && !clearing ? `${verb} ${title}` : `Open ${title}`}
+      aria-label={covered && !clearing ? `Paint in ${title}` : `Open ${title}`}
       onPointerDown={(e) => {
         press.current = [e.clientX, e.clientY]
       }}

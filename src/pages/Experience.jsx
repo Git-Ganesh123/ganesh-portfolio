@@ -1,4 +1,6 @@
+import { LinkedIn } from '../components/Icons.jsx'
 import JobLogo, { isCurrent } from '../components/JobLogo.jsx'
+import Magnetic from '../components/Magnetic.jsx'
 import { education, jobs, LINKEDIN, skills } from '../data.js'
 import RoomHead from '../gallery/RoomHead.jsx'
 import Scroll from '../gallery/Scroll.jsx'
@@ -92,9 +94,9 @@ export default function Experience() {
       </section>
 
       <p className="room-end">
-        <a className="text-link" href={LINKEDIN} target="_blank" rel="noreferrer">
-          See my LinkedIn
-        </a>
+        <Magnetic href={LINKEDIN} target="_blank" rel="noreferrer" className="primary">
+          <LinkedIn size={20} /> Connect on LinkedIn
+        </Magnetic>
       </p>
     </div>
   )

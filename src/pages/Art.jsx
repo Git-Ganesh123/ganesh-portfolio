@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import Lightbox from '../components/Lightbox.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { artProjects } from '../data.js'
-import Painting from '../gallery/Painting.jsx'
+import Draped from '../gallery/Draped.jsx'
 import RoomHead from '../gallery/RoomHead.jsx'
 import { useRoom } from '../gallery/room.js'
 
@@ -20,30 +20,26 @@ export default function Art() {
 
   return (
     <div className="wrap">
-      <RoomHead title="Art" room={room} past="drawn" action="Draw them all" reset="Back to blank paper">
-        Mostly pencil and charcoal, sometimes paint. Shade over a sheet to draw the piece, then open it up close.
+      <RoomHead title="Art" room={room} past="unveiled" action="Unveil them all" reset="Cover them again">
+        Mostly pencil and charcoal, sometimes paint. Pull down a cover to unveil the piece, then open it up close.
       </RoomHead>
       <div className="gallery" key={room.round}>
         {artProjects.map((p, i) => (
           <Reveal as="figure" key={p.id} className={`piece piece-${p.id}`} id={`piece-${p.id}`}>
-            <div className="piece-frame">
-              <Painting
-                kind="pencil"
-                src={p.image}
-                alt=""
-                size={p.size}
-                title={p.title}
-                style={{ aspectRatio: `${p.size[0]} / ${p.size[1]}` }}
-                done={room.done.has(p.id)}
-                auto={room.all}
-                delay={i * 160}
-                onDone={() => room.finish(p.id)}
-                onOpen={() => {
-                  opener.current = document.getElementById(`piece-${p.id}`)
-                  setIndex(i)
-                }}
-              />
-            </div>
+            <Draped
+              src={p.image}
+              alt={p.title}
+              size={p.size}
+              title={p.title}
+              done={room.done.has(p.id)}
+              auto={room.all}
+              delay={i * 200}
+              onDone={() => room.finish(p.id)}
+              onOpen={() => {
+                opener.current = document.getElementById(`piece-${p.id}`)
+                setIndex(i)
+              }}
+            />
             <figcaption>
               <strong>{p.title}</strong>
               <span className="muted">
