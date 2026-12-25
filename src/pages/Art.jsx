@@ -25,7 +25,7 @@ export default function Art() {
       </RoomHead>
       <div className="gallery" key={room.round}>
         {artProjects.map((p, i) => (
-          <Reveal as="figure" key={p.id} className={`piece piece-${p.id}`} id={`piece-${p.id}`}>
+          <Reveal as="figure" key={p.id} className="piece" id={`piece-${p.id}`} style={{ '--ratio': p.size[0] / p.size[1] }}>
             <Draped
               src={p.image}
               alt={p.title}

@@ -15,7 +15,7 @@ export default function Design() {
       </RoomHead>
       <div className="cases" key={room.round}>
         {designProjects.map((p, i) => (
-          <Reveal as="article" key={p.id} className={`case case-${p.id}`}>
+          <Reveal as="article" key={p.id} className={`case case-${p.id}`} style={{ '--ratio': p.size[0] / p.size[1] }}>
             <Draped
               src={p.image}
               alt={p.alt}
