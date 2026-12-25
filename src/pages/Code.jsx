@@ -49,7 +49,7 @@ function Project({ project: p, room, order }) {
 
   return (
     <Reveal as="article" className={`project ${wide ? 'wide' : ''}`}>
-      <div className="canvas" style={{ aspectRatio: ratio }}>
+      <div className="canvas frame" style={{ aspectRatio: ratio }}>
         {src && (
           <Painting
             src={src}
@@ -92,7 +92,7 @@ export default function Code() {
   return (
     <div className="wrap">
       <RoomHead title="Code" room={room} past="painted" action="Paint them all" reset="Back to sketches">
-        Apps, games and tools I’ve built, sketched out and waiting for paint. Brush across one to bring it to life.
+        Apps, games and tools I’ve built, sketched out and waiting for paint. One brush across brings it to life.
       </RoomHead>
       <div className="projects" key={room.round}>
         {codeProjects.map((p, i) => (

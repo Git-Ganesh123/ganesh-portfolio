@@ -31,8 +31,7 @@ function boxBlur(src, w, h, r) {
   return out
 }
 
-// strength 1 is a full underdrawing. Lower leaves only a ghost of it.
-export function drawSketch(image, crop, w, h, strength = 1) {
+export function drawSketch(image, crop, w, h) {
   const canvas = document.createElement('canvas')
   const scale = Math.min(1, 1100 / w)
   canvas.width = Math.round(w * scale)
@@ -50,7 +49,7 @@ export function drawSketch(image, crop, w, h, strength = 1) {
     const line = Math.min(1, (Math.abs(grey[i] - soft[i]) / (0.16 + soft[i] * 0.5)) * 2.1)
     const tone = (1 - soft[i]) * 0.045
     const grain = (Math.random() - 0.5) * 0.035
-    const lead = Math.max(0, Math.min(1, Math.max(line * 0.85, tone) * strength + grain))
+    const lead = Math.max(0, Math.min(1, Math.max(line * 0.85, tone) + grain))
     for (let c = 0; c < 3; c++) px[i * 4 + c] = PAPER[c] + (LEAD[c] - PAPER[c]) * lead
     px[i * 4 + 3] = 255
   }

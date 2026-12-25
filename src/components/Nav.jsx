@@ -38,8 +38,8 @@ export default function Nav({ route }) {
         ))}
       </nav>
       <div className="social">
-        <a className="icon-button glass" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn">
-          <LinkedIn size={20} />
+        <a className="button primary linkedin" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="Connect on LinkedIn">
+          <LinkedIn size={20} /> <span>LinkedIn</span>
         </a>
         <a className="icon-button glass" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub">
           <GitHub size={20} />
