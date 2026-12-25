@@ -13,7 +13,6 @@
   --teal: #0c7f78;
   --wine: #a32147;
   --clay: #c4592b;
-  --brass: linear-gradient(100deg, #b98f4e, #ecd49c 28%, #c39a58 52%, #e8cd92 76%, #ad8344);
   --accent: var(--blue);
 
   --display: 'DM Serif Display', Georgia, serif;
@@ -251,7 +250,6 @@ main:focus { outline: none; }
 .room-head { display: grid; gap: 16px; padding: clamp(36px, 7vh, 84px) 0 clamp(36px, 6vh, 64px); }
 .room-head h1 { font-size: var(--step-page); line-height: 1; letter-spacing: -0.015em; }
 .room-head > p { font-size: var(--step-lead); color: var(--ink-soft); max-width: 36rem; }
-.room-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .room-end { padding-top: 40px; }
 
 /* ── Home ───────────────────────────────────────────────── */
@@ -296,16 +294,18 @@ main:focus { outline: none; }
 .door:focus-visible::before { clip-path: inset(0); }
 .door:focus-visible strong, .door:focus-visible .button-label > span { color: #fff; }
 
-/* ── Works on show ──────────────────────────────────────── */
+/* ── Easels ─────────────────────────────────────────────── */
 
-.painting { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #f6f8fb; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.painting:focus-visible { border-radius: 2px; }
-/* Sideways strokes paint; up and down still scrolls the page. */
-.painting[data-covered='true'] { touch-action: pan-y; }
-.painting img, .painting canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.painting img { object-fit: cover; }
-.painting canvas { transition: opacity 500ms ease-out; }
-.painting canvas[data-clearing='true'] { opacity: 0; }
+/* The easel keeps one size for one height of work, so everything in a row stands
+   on the same floor. --e is its width as a part of the work's width. */
+.easel { --e: calc(var(--stand, 0.72) / var(--ratio)); position: relative; display: flex; flex-direction: column; align-items: center; }
+.easel img { display: block; height: auto; }
+.easel-mast { position: relative; z-index: 1; width: calc(var(--e) * 8.2%); margin-bottom: calc(var(--e) * -1.6%); }
+.easel-work { width: 100%; box-shadow: 0 1px 1px rgb(18 26 43 / 0.16), 0 20px 36px -20px rgb(18 26 43 / 0.45); }
+.easel-work img { width: 100%; }
+.easel-work > a, .easel-work > button { display: block; width: 100%; }
+/* The picture of the legs runs wider than they do, to hold their shadow. */
+.easel-legs { position: relative; z-index: 1; width: calc(var(--e) * 136%); max-width: none; margin: calc(var(--e) * -3.7%) 0 calc(var(--e) * -9%); translate: 4.4% 0; pointer-events: none; }
 
 .wall-label { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .wall-label h2 { font-size: var(--step-title); }
@@ -313,14 +313,13 @@ main:focus { outline: none; }
 .visits { animation: visits-in 250ms ease-out both; white-space: nowrap; }
 @keyframes visits-in { from { opacity: 0; } }
 
-/* A thin gilt moulding, brighter where the light catches it. */
-.frame { border: 9px solid #c39a58; border-image: var(--brass) 1; outline: 1px solid rgb(74 48 14 / 0.45); outline-offset: -10px; box-shadow: var(--hung); }
-
 /* ── Code ───────────────────────────────────────────────── */
 
 .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(56px, 9vh, 104px) clamp(28px, 4vw, 64px); }
-.canvas { position: relative; width: 100%; background: #f6f8fb; }
-.project .wall-label { padding-top: 26px; }
+.projects { --stand: 0.9; }
+.screen img { height: 100%; object-fit: cover; }
+.lettering { display: grid; align-content: center; gap: 0.35em; height: 100%; padding: 0 7.5%; background: #1b4fc4; color: #fff; font: 600 clamp(1.05rem, 2.35vw, 2.1rem) / 1.15 var(--label); letter-spacing: -0.02em; }
+.project .wall-label { padding-top: 6px; }
 .project-line { font-size: 1.0625rem; font-weight: 500; }
 .project .actions { padding-top: 10px; }
 .project.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
@@ -329,39 +328,17 @@ main:focus { outline: none; }
 
 /* ── Experience ─────────────────────────────────────────── */
 
-.rail { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(40px, 4.6vw, 68px); }
-/* Every canvas in a row is cut to the same length, so they open to one line. */
-.scroll { position: relative; display: flex; flex-direction: column; padding-bottom: 40px; }
-.scroll-rod { position: relative; z-index: 2; display: block; height: 10px; margin: 0 -8px; border-radius: 5px; background: linear-gradient(#ecd49c, #b98f4e 60%, #96703a); box-shadow: 0 5px 8px -4px rgb(18 26 43 / 0.4); }
-.scroll-hang { position: relative; flex: 1; display: grid; }
-.scroll-sheet { display: grid; grid-template-rows: auto 1fr; background: linear-gradient(rgb(18 26 43 / 0.09), transparent 14px), linear-gradient(90deg, #f4f5f8, var(--sheet) 12% 88%, #f1f3f6); }
-.scroll-peek { display: grid; align-content: start; gap: 6px; min-height: 212px; padding: 30px 24px 24px; }
-.scroll h2 { font-size: var(--step-title); }
-/* No logo: the name still lines up with the others. */
-.scroll-peek > h2:first-child { margin-top: 66px; }
-.scroll-more { padding: 6px 24px 44px; }
-.scroll-more, .scroll-more p { color: var(--ink-soft); }
-.scroll-more > * { opacity: 0; translate: 0 8px; transition: opacity 300ms ease-out, translate 450ms var(--ease); }
-.scroll[data-open='true'] .scroll-more > * { opacity: 1; translate: 0; transition-delay: 160ms; }
-.scroll-date { display: grid; gap: 2px; margin-top: 22px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
-.scroll-date strong { color: var(--blue); font-weight: 600; }
-.scroll-roll { position: absolute; top: -4px; left: -8px; right: -8px; z-index: 1; height: 44px; touch-action: none; cursor: grab; }
-.scroll-roll:active { cursor: grabbing; }
-.scroll-roll span {
-  position: relative; display: block; height: 30px; transform-origin: top; margin: 0 8px;
-  background: linear-gradient(#e4e8ef, #fff 28%, #dde2ea 72%, #b9c1cf); box-shadow: 0 14px 18px -8px rgb(18 26 43 / 0.35);
-}
-/* The ends of the dowel inside the roll. */
-.scroll-roll span::before, .scroll-roll span::after { content: ''; position: absolute; top: 24%; bottom: 24%; width: 8px; background: linear-gradient(#ecd49c, #b98f4e 60%, #96703a); }
-.scroll-roll span::before { right: 100%; border-radius: 4px 0 0 4px; }
-.scroll-roll span::after { left: 100%; border-radius: 0 4px 4px 0; }
-.logo {
-  display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 12px;
-  font: 600 1.0625rem / 1 var(--label); color: var(--ink); filter: grayscale(1); transition: filter 600ms ease-out;
-}
-.logo img { width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; }
-.scroll[data-open='true'] .logo { filter: none; }
-.entries { display: grid; gap: 22px; }
+.rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 56px clamp(40px, 4.6vw, 68px); }
+.board .easel { --e: 0.86; height: 100%; }
+.board .easel-work { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 30px 26px 40px; background: var(--sheet); color: var(--ink-soft); }
+.board h2 { font-size: var(--step-title); color: var(--ink); }
+.board-role { color: var(--ink); font-weight: 500; }
+.board-role + p { margin-top: 12px; }
+.board-date { display: grid; gap: 2px; margin-top: auto; padding-top: 20px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.board-date strong { color: var(--blue); font-weight: 600; }
+.easel-work .logo { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 12px; font: 600 1.0625rem / 1 var(--label); color: var(--ink); }
+.easel-work .logo img { width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; }
+.entries { display: grid; gap: 18px; margin-top: 12px; }
 .entries h3 { font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 2px; }
 
 /* ── Contact ────────────────────────────────────────────── */
@@ -383,11 +360,11 @@ main:focus { outline: none; }
 
 /* ── Art ────────────────────────────────────────────── */
 
-/* Hung in rows: each piece is as wide as its shape needs for all of them to be
-   the same height. The gap leaves room for a cover to hang past its frame. */
+/* In rows: each piece is as wide as its shape needs for all of them to be the
+   same height. */
 .gallery { display: flex; flex-wrap: wrap; gap: clamp(56px, 7vw, 96px); }
 .piece { flex: var(--ratio) 1 calc(var(--ratio) * 28%); min-width: 0; }
-.piece figcaption { display: grid; gap: 2px; padding-top: clamp(38px, 3.8vw, 54px); }
+.piece figcaption { display: grid; gap: 2px; justify-items: center; text-align: center; }
 .piece figcaption strong { font: 400 1.25rem / 1.2 var(--display); letter-spacing: -0.01em; }
 .lightbox {
   position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 20px;
@@ -405,22 +382,12 @@ main:focus { outline: none; }
 
 .page-design, .page-art { overflow-x: clip; }
 .cases { display: grid; gap: clamp(72px, 14vh, 150px); }
-/* Both works hang at one height. */
-.case { display: grid; grid-template-columns: calc(var(--ratio) * 36%) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: end; }
+/* Both works stand at one height. */
+.case { display: grid; grid-template-columns: calc(var(--ratio) * 36%) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
 .case-aerox { grid-template-columns: minmax(0, 1fr) calc(var(--ratio) * 36%); }
-.case-aerox .draped { order: 1; }
+.case-aerox .easel { order: 1; }
 .case .wall-label > p:not(.medium) { font-size: 1.0625rem; }
 .case h2 { font-size: var(--step-section); }
-.draped { position: relative; }
-.draped img { width: 100%; }
-/* The canvas runs past the picture so the cloth can hang over its edges; the
-   numbers match MARGIN in Cloth.js, as parts of the picture's width. While the
-   cloth falls, Cloth.js opens the canvas out to the whole window. */
-.draped canvas { position: absolute; z-index: 2; left: -20%; top: calc(-8% / var(--h)); width: 140%; height: calc((var(--h) + 0.38) / var(--h) * 100%); max-width: none; pointer-events: none; }
-.draped canvas[data-falling='true'] { z-index: 30; }
-.draped > button { position: absolute; inset: -1.5%; z-index: 3; touch-action: pan-y; cursor: grab; }
-.draped > button:active { cursor: grabbing; }
-.draped[data-covered='false'] > button { cursor: zoom-in; touch-action: auto; }
 
 /* ── Footer ─────────────────────────────────────────────── */
 
@@ -436,7 +403,7 @@ main:focus { outline: none; }
   .menu > * { padding: 0 13px; }
   .project.wide, .case, .case-aerox { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .case, .case-aerox { gap: 40px; }
-  .case-aerox .draped { order: 0; }
+  .case-aerox .easel { order: 0; }
   .doors { gap: 10px; }
   .door { padding: 0 16px; }
 
@@ -446,7 +413,7 @@ main:focus { outline: none; }
     margin-inline: calc(-1 * clamp(20px, 4vw, 56px)); padding: 6px clamp(20px, 4vw, 56px) 0; scroll-padding-inline: clamp(20px, 4vw, 56px);
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
   }
-  .scroll { scroll-snap-align: start; }
+  .board { scroll-snap-align: start; }
 }
 
 @media (max-width: 760px) {
@@ -470,11 +437,8 @@ main:focus { outline: none; }
   .door:last-child { grid-column: 1 / -1; min-height: 56px; }
   .door:last-child .button-label { display: flex; align-items: baseline; gap: 10px; }
 
-  .frame { border-width: 7px; outline-offset: -8px; }
   .contact ul { grid-template-columns: minmax(0, 1fr); }
   .piece { flex-basis: 100%; }
-  /* Room for the covers to hang inside the screen. */
-  .piece, .case { padding-inline: 14px; }
   .lightbox-panel { flex-direction: column; align-items: stretch; gap: 12px; }
   .lightbox-controls { justify-content: space-between; }
 }

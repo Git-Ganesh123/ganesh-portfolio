@@ -23,10 +23,10 @@ export const WCA = 'https://www.worldcubeassociation.org/persons/2014BHAT07'
 // `invite` is the line on the page's door on the home view.
 export const pages = [
   { key: 'home', label: 'Home' },
-  { key: 'experience', label: 'Experience', invite: 'Unroll it' },
-  { key: 'code', label: 'Code', invite: 'Paint it' },
-  { key: 'art', label: 'Art', invite: 'Unveil it' },
-  { key: 'design', label: 'Design', invite: 'Uncover it' },
+  { key: 'experience', label: 'Experience', invite: 'My roles' },
+  { key: 'code', label: 'Code', invite: 'My apps' },
+  { key: 'art', label: 'Art', invite: 'Drawings' },
+  { key: 'design', label: 'Design', invite: 'Branding' },
   { key: 'contact', label: 'Contact', invite: 'Say hello' },
 ]
 

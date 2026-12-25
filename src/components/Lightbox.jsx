@@ -13,7 +13,7 @@ export default function Lightbox({ items, index, setIndex, onClose, origin }) {
   // The picture grows out of the piece that was picked. Measured by hand rather
   // than with layoutId, so it can be closed or stepped at any point on the way.
   useLayoutEffect(() => {
-    const from = origin.current?.querySelector('img')?.getBoundingClientRect()
+    const from = origin.current?.querySelector('button img')?.getBoundingClientRect()
     if (!open || reduced || !from) return
     const to = picture.current.getBoundingClientRect()
     const x = from.left + from.width / 2 - (to.left + to.width / 2)
