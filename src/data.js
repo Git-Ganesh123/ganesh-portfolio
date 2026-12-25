@@ -1,5 +1,6 @@
 import localheart from './assets/img/localheart.webp'
 import campus from './assets/img/campus.webp'
+import financehub from './assets/img/financehub.webp'
 import pokeble from './assets/img/pokeble.webp'
 import reelradar from './assets/img/reelradar.webp'
 import rutimer from './assets/img/rutimer.webp'
@@ -70,6 +71,20 @@ export const codeProjects = [
     tags: ['Claude skill', 'Python', 'Hypothesis', 'fast-check'],
     live: { href: 'https://www.agensi.io/skills/intent-pbt', label: 'Get it on Agensi' },
     github: `${GITHUB}/proptesting`,
+  },
+  {
+    id: 'financehub',
+    title: 'Finance Hub',
+    line: 'All your investments in one number.',
+    description:
+      'A private desktop app that adds up your shares, ETFs, savings and term deposits, with live prices and graphs. There is no account to make, and your holdings stay encrypted on your own computer.',
+    image: financehub,
+    alt: 'Finance Hub showing a made-up portfolio: one total and a graph, beside shares, ETFs, savings and term deposits',
+    size: [1600, 1000],
+    date: '2026',
+    tags: ['Tauri', 'Rust', 'JavaScript'],
+    live: { href: 'https://git-ganesh123.github.io/PersonalFinanceHub/', label: 'Visit site' },
+    github: `${GITHUB}/PersonalFinanceHub`,
   },
   {
     id: 'pokeble',
