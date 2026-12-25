@@ -9,7 +9,7 @@ npm run dev
 
 - Projects, jobs, art and skills live in `src/data.js`.
 - Company logos go in `src/assets/logos/`, named after the job id (`novicate.png`, `phoenixdx.svg`). Without one, the site shows initials.
-- Each page is a gallery with its own way of revealing the work (`src/gallery/`): canvases to unroll, sketches to paint and velvet covers to pull away.
+- Each page is a gallery, with every piece standing on a wooden easel (`src/gallery/Easel.jsx`). The easel is two pictures, so it fits work of any shape.
 - The room behind each page is a render in `src/assets/rooms/`, named after the page.
 - Visits are counted with GoatCounter (`src/visits.js`). The footer shows the portfolio's total, and a project with a `visits` path shows its own.
 
