@@ -2,11 +2,12 @@ import { useSyncExternalStore } from 'react'
 
 // Hash routes (#/code) need no server rewrites, so deep links and refreshes
 // work on GitHub Pages under any base path.
-const ROUTES = ['home', 'experience', 'code', 'art', 'design', 'contact']
+// With no hash the plain resume page shows, and it leads on to the cube.
+const ROUTES = ['cube', 'home', 'experience', 'code', 'art', 'design', 'contact']
 
 const read = () => {
   const key = window.location.hash.replace(/^#\/?/, '')
-  return ROUTES.includes(key) ? key : 'cube'
+  return ROUTES.includes(key) ? key : 'resume'
 }
 
 const subscribe = (fn) => {
@@ -15,7 +16,7 @@ const subscribe = (fn) => {
 }
 
 export const useRoute = () => useSyncExternalStore(subscribe, read)
-export const href = (key) => (key === 'cube' ? '#/' : `#/${key}`)
+export const href = (key) => `#/${key}`
 
 // Solving the cube clears the frost from a page that is already the home page,
 // so that one change swaps in place instead of painting over it.

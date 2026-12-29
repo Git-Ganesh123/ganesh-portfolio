@@ -174,6 +174,18 @@ main:focus { outline: none; }
 }
 .strokes[data-covering='true'] > span { opacity: 1; transition-delay: 220ms; }
 
+/* ── Resume ─────────────────────────────────────────────── */
+
+/* Deliberately unstyled: the browser's own links, buttons, font and cursor. */
+html:has(.page-resume) { background: #fff; color: #000; font: 16px/1.4 'Times New Roman', Times, serif; cursor: auto; }
+main.page.page-resume { padding: 8px; }
+.page-resume :is(h1, a, button) { all: revert; }
+.page-resume h1 { margin: 8px 0; font-size: 24px; }
+.resume-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+.resume-sheet { overflow-x: auto; }
+.page-resume .resume-sheet a { box-sizing: border-box; display: block; width: calc(min(850px, 100%) * var(--zoom)); margin-inline: auto; border: 1px solid #999; }
+.resume-sheet img { width: 100%; }
+
 /* ── Landing ────────────────────────────────────────────── */
 
 .landing { position: relative; height: 100dvh; min-height: 480px; overflow: hidden; }
