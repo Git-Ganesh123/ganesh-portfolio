@@ -174,18 +174,6 @@ main:focus { outline: none; }
 }
 .strokes[data-covering='true'] > span { opacity: 1; transition-delay: 220ms; }
 
-/* ── Resume ─────────────────────────────────────────────── */
-
-/* Deliberately unstyled: the browser's own links, buttons, font and cursor. */
-html:has(.page-resume) { background: #fff; color: #000; font: 16px/1.4 'Times New Roman', Times, serif; cursor: auto; }
-main.page.page-resume { padding: 8px; }
-.page-resume :is(h1, a, button) { all: revert; }
-.page-resume h1 { margin: 8px 0; font-size: 24px; }
-.resume-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
-.resume-sheet { overflow-x: auto; }
-.page-resume .resume-sheet a { box-sizing: border-box; display: block; width: calc(min(850px, 100%) * var(--zoom)); margin-inline: auto; border: 1px solid #999; }
-.resume-sheet img { width: 100%; }
-
 /* ── Landing ────────────────────────────────────────────── */
 
 .landing { position: relative; height: 100dvh; min-height: 480px; overflow: hidden; }
@@ -217,12 +205,16 @@ main.page.page-resume { padding: 8px; }
 .lock-shackle { transform-origin: 16px 11px; transition: rotate 350ms var(--ease), translate 350ms var(--ease); }
 .lock[data-open='true'] .lock-shackle { translate: 0 -2px; rotate: 24deg; }
 
-/* The portfolio, seen for a moment, then glitched and locked behind frost. */
+/* The resume page glitches on top and fades with the frost. The portfolio waits
+   underneath, and shows once the cube is solved. */
 .behind { position: absolute; inset: 0; overflow: hidden; isolation: isolate; transition: filter 450ms ease-out, opacity 450ms ease-out, scale 450ms var(--ease); }
 .behind .topbar, .behind .backdrop { position: absolute; animation: none; }
 .behind .backdrop { z-index: 0; }
 
 .behind-layer { position: absolute; inset: 0; background: var(--paper); }
+.behind-resume { background: #fff; overflow: hidden; }
+.landing[data-phase='glitch'] { background: #fff; }
+.landing[data-phase='glitch'] .behind-base { visibility: hidden; }
 .landing[data-phase='locked'] .behind { filter: blur(18px); opacity: 0; scale: 1.05; }
 .landing[data-solved='true'] .behind { filter: blur(0); opacity: 1; scale: 1; transition-duration: 900ms; transition-delay: 900ms; }
 .landing[data-solved='true'] .landing-gate { opacity: 0; transition: opacity 500ms ease-out 1100ms; animation: none; }
@@ -230,12 +222,12 @@ main.page.page-resume { padding: 8px; }
 /* Two ghosts print the dark parts of the page in red and blue. They only move
    thin bands sideways: no full-screen flashes. */
 /* White, so only the ink of the page prints and the paper stays clean. */
-.ghost { visibility: hidden; background: #fff; mix-blend-mode: multiply; }
+.ghost { overflow: hidden; background: #fff; mix-blend-mode: multiply; }
 .ghost::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; background: var(--blue); }
 .ghost-red::after { background: #ee3e46; }
-.landing[data-phase='glitch'] .ghost { visibility: visible; animation: tear 820ms steps(1) both; }
+.landing[data-phase='glitch'] .ghost { animation: tear 820ms steps(1) both; }
 .landing[data-phase='glitch'] .ghost-red { animation-name: tear-red; }
-.landing[data-phase='glitch'] .behind-base { animation: jolt 820ms steps(1) both; }
+.landing[data-phase='glitch'] .behind-resume { animation: jolt 820ms steps(1) both; }
 @keyframes jolt {
   0% { translate: 0; } 18% { translate: -6px 0; } 34% { translate: 5px 0; } 52% { translate: 0; } 68% { translate: 9px 0; } 84% { translate: -4px 0; }
 }
@@ -254,6 +246,40 @@ main.page.page-resume { padding: 8px; }
   52% { clip-path: inset(70% 0 12% 0); translate: 30px 0; }
   68% { clip-path: inset(16% 0 56% 0); translate: 44px 0; }
   84% { clip-path: inset(0); translate: -10px 0; }
+}
+
+/* ── Resume ─────────────────────────────────────────────── */
+
+/* Deliberately unstyled: the browser's own links, buttons, font and cursor. */
+html:has(.page-resume) { background: #fff; cursor: auto; }
+main.page.page-resume { padding: 0; }
+.resume { padding: 8px; color: #000; font: 16px/1.4 'Times New Roman', Times, serif; }
+.resume :is(h1, a, button) { all: revert; }
+.resume h1 { margin: 8px 0; font-size: 24px; }
+.resume-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+.resume-sheet { overflow-x: auto; }
+.resume .resume-sheet a { position: relative; box-sizing: border-box; display: block; width: calc(min(850px, 100%) * var(--zoom)); margin-inline: auto; border: 1px solid #999; }
+.resume-sheet img { width: 100%; }
+
+/* The small glitches: red and blue prints of the resume over itself, like the big one. */
+.resume-explore { display: inline-block; }
+.ink { position: absolute; inset: 0; background: #fff; mix-blend-mode: multiply; }
+.ink::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; background: var(--blue); }
+.ink-red { --way: -1; }
+.ink-red::after { background: #ee3e46; }
+[data-glitch='tear'] .ink { clip-path: inset(var(--at) 0 calc(100% - var(--at) - 34px) 0); animation: ink-tear 320ms steps(1) both; }
+[data-glitch='split'] .ink { animation: ink-split 320ms steps(1) both; }
+[data-glitch='link'] .resume-explore { animation: link-shake 320ms steps(1) both; }
+@keyframes ink-tear {
+  0% { translate: calc(var(--way, 1) * 7px) 0; } 35% { translate: calc(var(--way, 1) * -11px) 0; } 70% { translate: calc(var(--way, 1) * 4px) 0; }
+}
+@keyframes ink-split {
+  0% { translate: calc(var(--way, 1) * 2px) 0; } 40% { translate: calc(var(--way, 1) * -3px) 1px; } 75% { translate: calc(var(--way, 1) * 1px) 0; }
+}
+@keyframes link-shake {
+  0% { translate: 3px 0; text-shadow: -3px 0 #ee3e46, 3px 0 #38bdf8; }
+  35% { translate: -3px 1px; transform: skewX(-12deg); text-shadow: 4px 0 #ee3e46, -4px 0 #38bdf8; }
+  70% { translate: 1px 0; text-shadow: -2px 0 #ee3e46, 2px 0 #38bdf8; }
 }
 
 /* ── Pages ──────────────────────────────────────────────── */
