@@ -4,29 +4,31 @@ import { href } from '../router.js'
 
 const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
 
-// Every 4 to 5 seconds something small slips, to hint there is more behind the page:
-// a thin band of the resume tears, its ink splits into red and blue, or the
-// "Explore further" link shakes. They take turns.
-const GLITCHES = ['tear', 'split', 'link']
+// Every few seconds the whole page glitches for a moment, to hint there is more
+// behind it. Three kinds take turns: bands of it tear, its ink splits into red and
+// blue, or it jolts.
+const GLITCHES = ['tear', 'split', 'jolt']
 const GLITCH_MS = 320
 
-function useGlitches(on, sheet) {
+// Where the page stands, so that a copy can be drawn exactly over it.
+export const spot = () => ({
+  top: window.scrollY,
+  left: document.querySelector('.resume-sheet').scrollLeft,
+  width: document.documentElement.clientWidth,
+})
+
+function useGlitches(on) {
   const [glitch, setGlitch] = useState(null)
   useEffect(() => {
     if (!on) return
     let turn = 0
     let timer
     const wait = () => {
-      timer = setTimeout(play, 4000 + Math.random() * 1000)
+      timer = setTimeout(play, 2500 + Math.random() * 1000)
     }
     const play = () => {
       if (document.hidden) return wait()
-      // Tear a part of the resume that is on screen, as a share of its height.
-      const box = sheet.current.getBoundingClientRect()
-      const from = Math.max(0, -box.top)
-      const to = Math.min(box.height, window.innerHeight - box.top)
-      const y = from + (to - from) * (0.1 + Math.random() * 0.7)
-      setGlitch({ kind: GLITCHES[turn++ % GLITCHES.length], at: `${(100 * y) / box.height}%` })
+      setGlitch({ kind: GLITCHES[turn++ % GLITCHES.length], at: spot() })
       timer = setTimeout(() => {
         setGlitch(null)
         wait()
@@ -34,7 +36,7 @@ function useGlitches(on, sheet) {
     }
     wait()
     return () => clearTimeout(timer)
-  }, [on, sheet])
+  }, [on])
   return glitch
 }
 
@@ -42,7 +44,7 @@ function useGlitches(on, sheet) {
 // The cube page draws it again, `at` the spot it was left, to glitch it.
 export default function Resume({ zoom, onZoom, at }) {
   const sheet = useRef(null)
-  const glitch = useGlitches(!useReducedMotion() && !at, sheet)
+  const glitch = useGlitches(!useReducedMotion() && !at)
   const step = STEPS.indexOf(zoom)
 
   useLayoutEffect(() => {
@@ -54,7 +56,7 @@ export default function Resume({ zoom, onZoom, at }) {
     if (!at) import('../cube/CubeScene.js').catch(() => {})
   }, [at])
 
-  return (
+  const page = (
     <div className="resume" data-glitch={glitch?.kind} style={at && { position: 'absolute', top: -at.top, width: at.width }}>
       <h1>Ganesh Bhat - Resume</h1>
       <p className="resume-links">
@@ -62,7 +64,7 @@ export default function Resume({ zoom, onZoom, at }) {
         <button type="button" disabled={step === 0} onClick={() => onZoom(STEPS[step - 1])}>Zoom out</button>
         <span aria-live="polite">{zoom * 100}%</span>
         <button type="button" disabled={step === STEPS.length - 1} onClick={() => onZoom(STEPS[step + 1])}>Zoom in</button>
-        <a className="resume-explore" href={href('cube')}>Explore further</a>
+        <a href={href('cube')}>Explore further</a>
       </p>
       <div className="resume-sheet" ref={sheet}>
         <a href={href('cube')} title="Explore further" style={{ '--zoom': zoom }}>
@@ -73,14 +75,21 @@ export default function Resume({ zoom, onZoom, at }) {
             decoding="sync"
             alt="Ganesh Bhat’s resume. Download the PDF for a readable copy, or follow this link to explore further."
           />
-          {glitch && glitch.kind !== 'link' &&
-            ['', 'ink-red'].map((red) => (
-              <span key={red} className={`ink ${red}`} style={{ '--at': glitch.at }} aria-hidden="true">
-                <img src="./resume.svg" alt="" decoding="sync" />
-              </span>
-            ))}
         </a>
       </div>
     </div>
+  )
+
+  if (at) return page
+  return (
+    <>
+      {page}
+      {glitch &&
+        ['', 'ghost-red'].map((red) => (
+          <div key={red} className={`ghost page-ghost ${red}`} data-glitch={glitch.kind} aria-hidden="true" inert="">
+            <Resume zoom={zoom} at={glitch.at} />
+          </div>
+        ))}
+    </>
   )
 }

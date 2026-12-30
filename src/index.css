@@ -261,25 +261,34 @@ main.page.page-resume { padding: 0; }
 .resume .resume-sheet a { position: relative; box-sizing: border-box; display: block; width: calc(min(850px, 100%) * var(--zoom)); margin-inline: auto; border: 1px solid #999; }
 .resume-sheet img { width: 100%; }
 
-/* The small glitches: red and blue prints of the resume over itself, like the big one. */
-.resume-explore { display: inline-block; }
-.ink { position: absolute; inset: 0; background: #fff; mix-blend-mode: multiply; }
-.ink::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; background: var(--blue); }
-.ink-red { --way: -1; }
-.ink-red::after { background: #ee3e46; }
-[data-glitch='tear'] .ink { clip-path: inset(var(--at) 0 calc(100% - var(--at) - 34px) 0); animation: ink-tear 320ms steps(1) both; }
-[data-glitch='split'] .ink { animation: ink-split 320ms steps(1) both; }
-[data-glitch='link'] .resume-explore { animation: link-shake 320ms steps(1) both; }
-@keyframes ink-tear {
-  0% { translate: calc(var(--way, 1) * 7px) 0; } 35% { translate: calc(var(--way, 1) * -11px) 0; } 70% { translate: calc(var(--way, 1) * 4px) 0; }
+/* The small glitches: the ghosts of the big one, over the live page and shorter.
+   Clicks go through them. */
+main.page.page-resume { overflow-x: clip; }
+.page-ghost { position: fixed; inset: 0; pointer-events: none; --way: 1; }
+.page-ghost.ghost-red { --way: -1; }
+.page-ghost[data-glitch='tear'] { animation: page-tear 320ms steps(1) both; }
+.page-ghost.ghost-red[data-glitch='tear'] { animation-name: page-tear-red; }
+.page-ghost[data-glitch='split'] { animation: page-split 320ms steps(1) both; }
+.page-ghost[data-glitch='jolt'] { animation: page-smear 320ms steps(1) both; }
+.resume[data-glitch='jolt'] { animation: page-jolt 320ms steps(1) both; }
+@keyframes page-tear {
+  0% { clip-path: polygon(0 4%, 100% 4%, 100% 15%, 0 15%, 0 46%, 100% 46%, 100% 54%, 0 54%); translate: 16px 0; }
+  35% { clip-path: polygon(0 24%, 100% 24%, 100% 38%, 0 38%, 0 72%, 100% 72%, 100% 84%, 0 84%); translate: -22px 0; }
+  70% { clip-path: polygon(0 0, 100% 0, 100% 8%, 0 8%, 0 58%, 100% 58%, 100% 66%, 0 66%); translate: 9px 0; }
 }
-@keyframes ink-split {
-  0% { translate: calc(var(--way, 1) * 2px) 0; } 40% { translate: calc(var(--way, 1) * -3px) 1px; } 75% { translate: calc(var(--way, 1) * 1px) 0; }
+@keyframes page-tear-red {
+  0% { clip-path: polygon(0 28%, 100% 28%, 100% 36%, 0 36%, 0 76%, 100% 76%, 100% 90%, 0 90%); translate: -18px 0; }
+  35% { clip-path: polygon(0 0, 100% 0, 100% 12%, 0 12%, 0 48%, 100% 48%, 100% 60%, 0 60%); translate: 20px 0; }
+  70% { clip-path: polygon(0 34%, 100% 34%, 100% 44%, 0 44%, 0 88%, 100% 88%, 100% 100%, 0 100%); translate: -8px 0; }
 }
-@keyframes link-shake {
-  0% { translate: 3px 0; text-shadow: -3px 0 #ee3e46, 3px 0 #38bdf8; }
-  35% { translate: -3px 1px; transform: skewX(-12deg); text-shadow: 4px 0 #ee3e46, -4px 0 #38bdf8; }
-  70% { translate: 1px 0; text-shadow: -2px 0 #ee3e46, 2px 0 #38bdf8; }
+@keyframes page-split {
+  0% { translate: calc(var(--way) * 4px) 0; } 40% { translate: calc(var(--way) * -7px) 1px; } 75% { translate: calc(var(--way) * 2px) 0; }
+}
+@keyframes page-smear {
+  0% { translate: calc(var(--way) * 10px) 0; } 35% { translate: 0 calc(var(--way) * 6px); } 70% { translate: calc(var(--way) * -5px) 0; }
+}
+@keyframes page-jolt {
+  0% { translate: -8px 0; } 35% { translate: 6px -4px; transform: skewX(-1.2deg); } 70% { translate: -3px 0; }
 }
 
 /* ── Pages ──────────────────────────────────────────────── */

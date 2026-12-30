@@ -6,7 +6,7 @@ import Backdrop from './components/Backdrop.jsx'
 import Footer from './components/Footer.jsx'
 import Nav from './components/Nav.jsx'
 import PaintTransition, { COVER_MS } from './components/PaintTransition.jsx'
-import Resume from './pages/Resume.jsx'
+import Resume, { spot } from './pages/Resume.jsx'
 import Landing from './pages/Landing.jsx'
 import Home from './pages/Home.jsx'
 import Experience from './pages/Experience.jsx'
@@ -36,16 +36,7 @@ export default function App() {
     if (route === shown) return
     const inPlace = takeInPlace() || plain
     setEntered(inPlace)
-    setLeft(
-      shown === 'resume' && route === 'cube'
-        ? {
-            zoom,
-            top: window.scrollY,
-            left: document.querySelector('.resume-sheet').scrollLeft,
-            width: document.documentElement.clientWidth,
-          }
-        : null,
-    )
+    setLeft(shown === 'resume' && route === 'cube' ? { zoom, ...spot() } : null)
     if (inPlace) {
       setShown(route)
       return
