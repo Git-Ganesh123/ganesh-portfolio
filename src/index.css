@@ -205,12 +205,16 @@ main:focus { outline: none; }
 .lock-shackle { transform-origin: 16px 11px; transition: rotate 350ms var(--ease), translate 350ms var(--ease); }
 .lock[data-open='true'] .lock-shackle { translate: 0 -2px; rotate: 24deg; }
 
-/* The portfolio, seen for a moment, then glitched and locked behind frost. */
+/* The resume page glitches on top and fades with the frost. The portfolio waits
+   underneath, and shows once the cube is solved. */
 .behind { position: absolute; inset: 0; overflow: hidden; isolation: isolate; transition: filter 450ms ease-out, opacity 450ms ease-out, scale 450ms var(--ease); }
 .behind .topbar, .behind .backdrop { position: absolute; animation: none; }
 .behind .backdrop { z-index: 0; }
 
 .behind-layer { position: absolute; inset: 0; background: var(--paper); }
+.behind-resume { background: #fff; overflow: hidden; }
+.landing[data-phase='glitch'] { background: #fff; }
+.landing[data-phase='glitch'] .behind-base { visibility: hidden; }
 .landing[data-phase='locked'] .behind { filter: blur(18px); opacity: 0; scale: 1.05; }
 .landing[data-solved='true'] .behind { filter: blur(0); opacity: 1; scale: 1; transition-duration: 900ms; transition-delay: 900ms; }
 .landing[data-solved='true'] .landing-gate { opacity: 0; transition: opacity 500ms ease-out 1100ms; animation: none; }
@@ -218,12 +222,12 @@ main:focus { outline: none; }
 /* Two ghosts print the dark parts of the page in red and blue. They only move
    thin bands sideways: no full-screen flashes. */
 /* White, so only the ink of the page prints and the paper stays clean. */
-.ghost { visibility: hidden; background: #fff; mix-blend-mode: multiply; }
+.ghost { overflow: hidden; background: #fff; mix-blend-mode: multiply; }
 .ghost::after { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; background: var(--blue); }
 .ghost-red::after { background: #ee3e46; }
-.landing[data-phase='glitch'] .ghost { visibility: visible; animation: tear 820ms steps(1) both; }
+.landing[data-phase='glitch'] .ghost { animation: tear 820ms steps(1) both; }
 .landing[data-phase='glitch'] .ghost-red { animation-name: tear-red; }
-.landing[data-phase='glitch'] .behind-base { animation: jolt 820ms steps(1) both; }
+.landing[data-phase='glitch'] .behind-resume { animation: jolt 820ms steps(1) both; }
 @keyframes jolt {
   0% { translate: 0; } 18% { translate: -6px 0; } 34% { translate: 5px 0; } 52% { translate: 0; } 68% { translate: 9px 0; } 84% { translate: -4px 0; }
 }
@@ -242,6 +246,49 @@ main:focus { outline: none; }
   52% { clip-path: inset(70% 0 12% 0); translate: 30px 0; }
   68% { clip-path: inset(16% 0 56% 0); translate: 44px 0; }
   84% { clip-path: inset(0); translate: -10px 0; }
+}
+
+/* ── Resume ─────────────────────────────────────────────── */
+
+/* Deliberately unstyled: the browser's own links, buttons, font and cursor. */
+html:has(.page-resume) { background: #fff; cursor: auto; }
+main.page.page-resume { padding: 0; }
+.resume { padding: 8px; color: #000; font: 16px/1.4 'Times New Roman', Times, serif; }
+.resume :is(h1, a, button) { all: revert; }
+.resume h1 { margin: 8px 0; font-size: 24px; }
+.resume-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+.resume-sheet { overflow-x: auto; }
+.resume .resume-sheet a { position: relative; box-sizing: border-box; display: block; width: calc(min(850px, 100%) * var(--zoom)); margin-inline: auto; border: 1px solid #999; }
+.resume-sheet img { width: 100%; }
+
+/* The small glitches: the ghosts of the big one, over the live page and shorter.
+   Clicks go through them. */
+main.page.page-resume { overflow-x: clip; }
+.page-ghost { position: fixed; inset: 0; pointer-events: none; --way: 1; }
+.page-ghost.ghost-red { --way: -1; }
+.page-ghost[data-glitch='tear'] { animation: page-tear 320ms steps(1) both; }
+.page-ghost.ghost-red[data-glitch='tear'] { animation-name: page-tear-red; }
+.page-ghost[data-glitch='split'] { animation: page-split 320ms steps(1) both; }
+.page-ghost[data-glitch='jolt'] { animation: page-smear 320ms steps(1) both; }
+.resume[data-glitch='jolt'] { animation: page-jolt 320ms steps(1) both; }
+@keyframes page-tear {
+  0% { clip-path: polygon(0 4%, 100% 4%, 100% 15%, 0 15%, 0 46%, 100% 46%, 100% 54%, 0 54%); translate: 16px 0; }
+  35% { clip-path: polygon(0 24%, 100% 24%, 100% 38%, 0 38%, 0 72%, 100% 72%, 100% 84%, 0 84%); translate: -22px 0; }
+  70% { clip-path: polygon(0 0, 100% 0, 100% 8%, 0 8%, 0 58%, 100% 58%, 100% 66%, 0 66%); translate: 9px 0; }
+}
+@keyframes page-tear-red {
+  0% { clip-path: polygon(0 28%, 100% 28%, 100% 36%, 0 36%, 0 76%, 100% 76%, 100% 90%, 0 90%); translate: -18px 0; }
+  35% { clip-path: polygon(0 0, 100% 0, 100% 12%, 0 12%, 0 48%, 100% 48%, 100% 60%, 0 60%); translate: 20px 0; }
+  70% { clip-path: polygon(0 34%, 100% 34%, 100% 44%, 0 44%, 0 88%, 100% 88%, 100% 100%, 0 100%); translate: -8px 0; }
+}
+@keyframes page-split {
+  0% { translate: calc(var(--way) * 4px) 0; } 40% { translate: calc(var(--way) * -7px) 1px; } 75% { translate: calc(var(--way) * 2px) 0; }
+}
+@keyframes page-smear {
+  0% { translate: calc(var(--way) * 10px) 0; } 35% { translate: 0 calc(var(--way) * 6px); } 70% { translate: calc(var(--way) * -5px) 0; }
+}
+@keyframes page-jolt {
+  0% { translate: -8px 0; } 35% { translate: 6px -4px; transform: skewX(-1.2deg); } 70% { translate: -3px 0; }
 }
 
 /* ── Pages ──────────────────────────────────────────────── */

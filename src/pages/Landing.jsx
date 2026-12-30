@@ -3,6 +3,7 @@ import { useReducedMotion } from 'framer-motion'
 import Backdrop from '../components/Backdrop.jsx'
 import Hero from '../components/Hero.jsx'
 import Nav from '../components/Nav.jsx'
+import Resume from './Resume.jsx'
 import Magnetic from '../components/Magnetic.jsx'
 import { ArrowRight, Lock } from '../components/Icons.jsx'
 import { enterHome, href } from '../router.js'
@@ -23,18 +24,18 @@ const FACES = [
   ['B', 'back'],
 ]
 
-const SHOW_MS = 800
 const GLITCH_MS = 820
+const FADE_MS = 450 // as long as .behind takes to fade in the stylesheet
 
-// The glitch plays once per page load, not each time someone returns to the cube.
-let played = false
-
-export default function Landing() {
+// `from` is how the resume page looked when it was left. It glitches, then the cube
+// takes over. Anyone arriving another way goes straight to the cube.
+export default function Landing({ from }) {
   const canvas = useRef(null)
   const gate = useRef(null)
   const scene = useRef(null)
   const reduced = useReducedMotion()
-  const [phase, setPhase] = useState(played || reduced ? 'locked' : 'open') // open, glitch, locked
+  const [phase, setPhase] = useState(from && !reduced ? 'glitch' : 'locked')
+  const [resume, setResume] = useState(reduced ? null : from)
   const [left, setLeft] = useState(null)
   const [moves, setMoves] = useState(0)
   const [hard, setHard] = useState(false)
@@ -44,18 +45,13 @@ export default function Landing() {
   const locked = phase === 'locked'
 
   useEffect(() => {
-    if (locked) {
-      played = true
-      return
-    }
-    const next = phase === 'open' ? 'glitch' : 'locked'
-    const timer = setTimeout(() => setPhase(next), phase === 'open' ? SHOW_MS : GLITCH_MS)
+    const timer = locked ? setTimeout(() => setResume(null), FADE_MS) : setTimeout(() => setPhase('locked'), GLITCH_MS)
     return () => clearTimeout(timer)
-  }, [phase, locked])
+  }, [locked])
 
   useEffect(() => {
     let cancelled = false
-    const loading = import('../cube/CubeScene.js') // fetched while the intro plays
+    const loading = import('../cube/CubeScene.js') // fetched while the glitch plays
     if (!locked) {
       loading.catch(() => {})
       return
@@ -123,16 +119,17 @@ export default function Landing() {
           <Nav route="home" />
           <Hero still />
         </div>
-        {phase !== 'locked' && (
-          <>
-            <div className="behind-layer ghost">
-              <Hero still />
-            </div>
-            <div className="behind-layer ghost ghost-red">
-              <Hero still />
-            </div>
-          </>
+        {resume && (
+          <div className="behind-layer behind-resume">
+            <Resume zoom={resume.zoom} at={resume} />
+          </div>
         )}
+        {!locked &&
+          ['', 'ghost-red'].map((red) => (
+            <div key={red} className={`behind-layer ghost ${red}`}>
+              <Resume zoom={from.zoom} at={from} />
+            </div>
+          ))}
       </div>
 
       <div className="landing-gate" ref={gate}>

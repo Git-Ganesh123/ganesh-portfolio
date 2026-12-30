@@ -1,6 +1,6 @@
 # Ganesh's portfolio
 
-React and Vite. The landing page is a three.js Rubik's cube, two or three moves from solved. "Too easy" swaps in a full scramble.
+React and Vite. The first page is a plain resume (`src/pages/Resume.jsx`). "Explore further", or a click on the resume, leads to a three.js Rubik's cube, two or three moves from solved. The resume glitches on the way out, and gives a small glitch every few seconds. "Too easy" swaps in a full scramble.
 
 ```
 npm install
@@ -8,6 +8,7 @@ npm run dev
 ```
 
 - Projects, jobs, art and skills live in `src/data.js`.
+- The resume is `public/Ganesh-Bhat-resume.pdf`, and `public/resume.svg` is the picture of it on the page. Replace both together: `pdftocairo -svg public/Ganesh-Bhat-resume.pdf public/resume.svg`.
 - Company logos go in `src/assets/logos/`, named after the job id (`novicate.png`, `phoenixdx.svg`). Without one, the site shows initials.
 - Each page is a gallery, with every piece standing on a wooden easel (`src/gallery/Easel.jsx`). The easel is two pictures, so it fits work of any shape.
 - The room behind each page is a render in `src/assets/rooms/`, named after the page.
