@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import Backdrop from '../components/Backdrop.jsx'
-import Hero from '../components/Hero.jsx'
-import Nav from '../components/Nav.jsx'
-import Resume from './Resume.jsx'
+import HomeCopy from '../components/HomeCopy.jsx'
 import Magnetic from '../components/Magnetic.jsx'
+import Rip from '../components/Rip.jsx'
 import { ArrowRight, Lock } from '../components/Icons.jsx'
 import { enterHome, href } from '../router.js'
 
 const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 const remaining = (left) =>
   left > 6 ? 'A few moves to go.' : `${words[left]} ${left === 1 ? 'move' : 'moves'} to go.`
+
+// Two frames on, whatever was just put on the page has been drawn.
+const drawn = () => new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)))
+const RIP_WAIT_MS = 1500
 
 const LOOK = { ArrowLeft: ['y', 1], ArrowRight: ['y', -1], ArrowUp: ['x', 1], ArrowDown: ['x', -1] }
 
@@ -24,40 +26,28 @@ const FACES = [
   ['B', 'back'],
 ]
 
-const GLITCH_MS = 820
-const FADE_MS = 450 // as long as .behind takes to fade in the stylesheet
-
-// `from` is how the resume page looked when it was left. It glitches, then the cube
-// takes over. Anyone arriving another way goes straight to the cube.
+// `from` is how the resume page looked when it was left. It rips apart over the
+// cube. Anyone arriving another way goes straight to the cube.
 export default function Landing({ from }) {
   const canvas = useRef(null)
   const gate = useRef(null)
   const scene = useRef(null)
   const reduced = useReducedMotion()
-  const [phase, setPhase] = useState(from && !reduced ? 'glitch' : 'locked')
-  const [resume, setResume] = useState(reduced ? null : from)
   const [left, setLeft] = useState(null)
   const [moves, setMoves] = useState(0)
   const [hard, setHard] = useState(false)
   const [reverse, setReverse] = useState(false)
   const [result, setResult] = useState(null)
   const [failed, setFailed] = useState(false)
-  const locked = phase === 'locked'
-
-  useEffect(() => {
-    const timer = locked ? setTimeout(() => setResume(null), FADE_MS) : setTimeout(() => setPhase('locked'), GLITCH_MS)
-    return () => clearTimeout(timer)
-  }, [locked])
+  const [ripping, setRipping] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    const loading = import('../cube/CubeScene.js') // fetched while the glitch plays
-    if (!locked) {
-      loading.catch(() => {})
-      return
-    }
-    loading
-      .then(({ CubeScene }) => {
+    // Starting the cube can hold the page up for a moment. So the crack in the resume
+    // shows first, and it only rips open once the cube is there to be seen.
+    const late = setTimeout(() => setRipping(true), RIP_WAIT_MS)
+    Promise.all([import('../cube/CubeScene.js'), from && drawn()])
+      .then(([{ CubeScene }]) => {
         if (cancelled) return
         scene.current = new CubeScene(canvas.current, {
           surface: gate.current,
@@ -75,12 +65,15 @@ export default function Landing({ from }) {
         })
       })
       .catch(() => !cancelled && setFailed(true)) // no WebGL: the way in still works
+      .then(drawn)
+      .then(() => !cancelled && setRipping(true))
     return () => {
       cancelled = true
+      clearTimeout(late)
       scene.current?.dispose()
       scene.current = null
     }
-  }, [reduced, locked])
+  }, [reduced, from])
 
   useEffect(() => {
     if (!result) return
@@ -112,24 +105,9 @@ export default function Landing({ from }) {
   const busy = left === null || Boolean(result)
 
   return (
-    <div className="landing" data-phase={phase} data-solved={Boolean(result)}>
+    <div className="landing" data-solved={Boolean(result)}>
       <div className="behind" aria-hidden="true" inert="">
-        <div className="behind-layer behind-base">
-          <Backdrop page="home" />
-          <Nav route="home" />
-          <Hero still />
-        </div>
-        {resume && (
-          <div className="behind-layer behind-resume">
-            <Resume zoom={resume.zoom} at={resume} />
-          </div>
-        )}
-        {!locked &&
-          ['', 'ghost-red'].map((red) => (
-            <div key={red} className={`behind-layer ghost ${red}`}>
-              <Resume zoom={from.zoom} at={from} />
-            </div>
-          ))}
+        <HomeCopy />
       </div>
 
       <div className="landing-gate" ref={gate}>
@@ -210,6 +188,8 @@ export default function Landing({ from }) {
           </Magnetic>
         </div>
       </div>
+
+      {from && !reduced && <Rip at={from} open={ripping} />}
     </div>
   )
 }

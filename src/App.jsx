@@ -25,7 +25,7 @@ export default function App() {
   const [shown, setShown] = useState(route)
   const [entered, setEntered] = useState(false)
   const [zoom, setZoom] = useState(1)
-  // How the resume looked when it was left for the cube, so the glitch can start from it.
+  // How the resume looked when it was left for the cube, so it can be ripped apart from there.
   const [left, setLeft] = useState(null)
   // The resume page is plain, so it swaps straight in and out with no brush strokes.
   const plain = route === 'resume' || shown === 'resume'

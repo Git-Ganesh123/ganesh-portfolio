@@ -13,7 +13,7 @@ export default function Backdrop({ page }) {
   return (
     <picture className="backdrop" data-room={page} aria-hidden="true">
       {rooms[`${page}-tall`] && <source media="(max-aspect-ratio: 1)" srcSet={rooms[`${page}-tall`]} />}
-      <img src={rooms[page]} alt="" />
+      <img src={rooms[page]} alt="" decoding="sync" />
     </picture>
   )
 }
