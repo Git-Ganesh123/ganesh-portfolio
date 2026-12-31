@@ -227,7 +227,7 @@ export const designProjects = [
     size: [1554, 1284],
     date: '2026',
     fields: 'Product and graphic design',
-    tools: ['Figma', 'Affinity Designer', 'NanoBanana'],
+    tools: ['Figma', 'Affinity Designer'],
   },
   {
     id: 'aerox',
