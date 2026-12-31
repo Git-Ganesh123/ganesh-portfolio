@@ -28,7 +28,7 @@ export const pages = [
   { key: 'experience', label: 'Experience', invite: 'My roles' },
   { key: 'code', label: 'Code', invite: 'My apps' },
   { key: 'art', label: 'Art', invite: 'Drawings' },
-  { key: 'design', label: 'Design', invite: 'Branding' },
+  { key: 'design', label: 'Hustling', invite: 'Branding' },
   { key: 'contact', label: 'Contact', invite: 'Say hello' },
 ]
 
