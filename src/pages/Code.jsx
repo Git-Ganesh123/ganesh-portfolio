@@ -9,11 +9,14 @@ import RoomHead from '../gallery/RoomHead.jsx'
 function Project({ project: p, order }) {
   const wide = order === 0 // the main one; the rest hang in pairs
   const ratio = wide ? p.size[0] / p.size[1] : 16 / 9
+  const href = p.live?.href ?? p.github // a private project has neither
+  const Screen = href ? 'a' : 'div'
+  const link = href && { href, target: '_blank', rel: 'noreferrer', 'aria-label': `Open ${p.title}` }
 
   return (
     <Reveal as="article" className={`project ${wide ? 'wide' : ''}`}>
       <Easel ratio={ratio}>
-        <a className="screen" href={p.live?.href ?? p.github} target="_blank" rel="noreferrer" aria-label={`Open ${p.title}`} style={{ aspectRatio: ratio }}>
+        <Screen className="screen" {...link} style={{ aspectRatio: ratio }}>
           {p.image ? (
             <img src={p.image} alt={p.alt} width={p.size[0]} height={p.size[1]} />
           ) : (
@@ -23,7 +26,7 @@ function Project({ project: p, order }) {
               ))}
             </span>
           )}
-        </a>
+        </Screen>
       </Easel>
       <div className="wall-label">
         <h2>{p.title}</h2>
@@ -33,16 +36,19 @@ function Project({ project: p, order }) {
           {p.tags.join(', ')}. {p.date}.
           {p.visits && <> <Visits path={p.visits} /></>}
         </p>
-        <div className="actions">
-          {p.live && (
-            <Magnetic href={p.live.href} target="_blank" rel="noreferrer" className="primary small">
-              {p.live.label} <ArrowOut />
+        {p.note && <p className="medium">{p.note}</p>}
+        {href && (
+          <div className="actions">
+            {p.live && (
+              <Magnetic href={p.live.href} target="_blank" rel="noreferrer" className="primary small">
+                {p.live.label} <ArrowOut />
+              </Magnetic>
+            )}
+            <Magnetic href={p.github} target="_blank" rel="noreferrer" className="glass small">
+              <GitHub /> Code
             </Magnetic>
-          )}
-          <Magnetic href={p.github} target="_blank" rel="noreferrer" className="glass small">
-            <GitHub /> Code
-          </Magnetic>
-        </div>
+          </div>
+        )}
       </div>
     </Reveal>
   )
