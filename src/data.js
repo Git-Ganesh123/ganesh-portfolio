@@ -1,4 +1,5 @@
 import localheart from './assets/img/localheart.webp'
+import starstage from './assets/img/starstage.webp'
 import crmTeam from './assets/img/crm-team.webp'
 import crmCard from './assets/img/crm-card.webp'
 import campus from './assets/img/campus.webp'
@@ -46,6 +47,19 @@ export const codeProjects = [
     tags: ['Tauri', 'React', 'TypeScript', 'Rust'],
     live: { href: 'https://mylocalheart.com/', label: 'Visit site' },
     github: `${GITHUB}/LocalHeart`,
+  },
+  {
+    id: 'starstage',
+    title: 'StarStage',
+    line: 'Point at the sky and see what’s there.',
+    description:
+      'An iPhone app that names the stars, planets and constellations in front of you. Pick one and an arrow leads you to it. If it’s cloudy, it suggests somewhere nearby with a clear sky. No login, no ads, no tracking.',
+    image: starstage,
+    alt: 'StarStage’s icon beside three of its screens: Orion with its stars named, an arrow pointing to Saturn, and a clear sky found 30 km west',
+    size: [1600, 900],
+    date: '2026',
+    tags: ['Swift', 'SwiftUI', 'Open-Meteo'],
+    note: 'On its way to the App Store.',
   },
   {
     id: 'crm',
