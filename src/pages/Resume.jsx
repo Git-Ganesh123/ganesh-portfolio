@@ -11,6 +11,17 @@ const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
 const GLITCHES = ['tear', 'split', 'jolt']
 const GLITCH_MS = 480 // as long as the animations in the stylesheet
 
+const FIRST_MS = 400
+const SLOW_MS = 2500
+
+// The first glitch comes almost at once, to catch the eye. It waits for the pictures,
+// so there is a page to glitch and a site to show, but not for ever.
+const pictures = () =>
+  Promise.race([
+    Promise.allSettled([...document.querySelectorAll('.page-resume img')].map((img) => img.decode())),
+    new Promise((go) => setTimeout(go, SLOW_MS)),
+  ])
+
 // Where the page stands, so that a copy can be drawn exactly over it.
 export const spot = () => ({
   top: window.scrollY,
@@ -24,6 +35,7 @@ function useGlitches(on) {
     if (!on) return
     let turn = 0
     let timer
+    let gone = false
     const wait = () => {
       timer = setTimeout(play, 2500 + Math.random() * 1000)
     }
@@ -35,8 +47,13 @@ function useGlitches(on) {
         wait()
       }, GLITCH_MS)
     }
-    wait()
-    return () => clearTimeout(timer)
+    pictures().then(() => {
+      if (!gone) timer = setTimeout(play, FIRST_MS)
+    })
+    return () => {
+      gone = true
+      clearTimeout(timer)
+    }
   }, [on])
   return glitch
 }
