@@ -29,7 +29,7 @@ export default function Hero({ still = false }) {
         </motion.p>
       </div>
       <figure className="hero-portrait" data-still={still}>
-        <img src={portrait} alt="Ganesh in a dark blazer and white shirt" width="1000" height="1200" />
+        <img src={portrait} alt="Ganesh in a dark blazer and white shirt" width="1000" height="1200" decoding="sync" />
         {current.length > 0 && <figcaption className="muted">Now at {current.join(' and ')}</figcaption>}
       </figure>
       <motion.nav className="doors" aria-label="Galleries" variants={rise}>

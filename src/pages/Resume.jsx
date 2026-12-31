@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import HomeCopy from '../components/HomeCopy.jsx'
 import { href } from '../router.js'
 
 const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]
 
-// Every few seconds the whole page glitches for a moment, to hint there is more
-// behind it. Three kinds take turns: bands of it tear, its ink splits into red and
+// Every few seconds the whole page glitches, and for a split second the real site
+// shows through, so visitors can tell there is more behind it. Three kinds take turns: bands of it tear, its ink splits into red and
 // blue, or it jolts.
 const GLITCHES = ['tear', 'split', 'jolt']
-const GLITCH_MS = 320
+const GLITCH_MS = 480 // as long as the animations in the stylesheet
 
 // Where the page stands, so that a copy can be drawn exactly over it.
 export const spot = () => ({
@@ -41,17 +42,18 @@ function useGlitches(on) {
 }
 
 // Plain on purpose: browser-default links and buttons, with the real site behind them.
-// The cube page draws it again, `at` the spot it was left, to glitch it.
+// The cube page draws it again, `at` the spot it was left, to rip it apart.
 export default function Resume({ zoom, onZoom, at }) {
   const sheet = useRef(null)
-  const glitch = useGlitches(!useReducedMotion() && !at)
+  const live = !useReducedMotion() && !at
+  const glitch = useGlitches(live)
   const step = STEPS.indexOf(zoom)
 
   useLayoutEffect(() => {
     if (at) sheet.current.scrollLeft = at.left
   }, [at])
 
-  // Have the cube ready, so the glitch leads straight into it.
+  // Have the cube ready, so the rip leads straight into it.
   useEffect(() => {
     if (!at) import('../cube/CubeScene.js').catch(() => {})
   }, [at])
@@ -90,6 +92,11 @@ export default function Resume({ zoom, onZoom, at }) {
             <Resume zoom={zoom} at={glitch.at} />
           </div>
         ))}
+      {live && (
+        <div className="behind peek" data-glitch={glitch?.kind} aria-hidden="true" inert="">
+          <HomeCopy />
+        </div>
+      )}
     </>
   )
 }
