@@ -6,7 +6,7 @@ import RoomHead from '../gallery/RoomHead.jsx'
 export default function Design() {
   return (
     <div className="wrap">
-      <RoomHead title="Design">Product, brand and web work for real companies.</RoomHead>
+      <RoomHead title="Design work on the side">Product, brand and web work for real companies.</RoomHead>
       <div className="cases">
         {designProjects.map((p) => (
           <Reveal as="article" key={p.id} className="case" style={{ '--ratio': p.size[0] / p.size[1] }}>

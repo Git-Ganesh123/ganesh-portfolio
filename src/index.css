@@ -454,7 +454,7 @@ main.page.page-resume { overflow-x: clip; }
 /* ── Smaller screens ────────────────────────────────────── */
 
 @media (max-width: 980px) {
-  .menu > * { padding: 0 13px; }
+  .menu > * { padding: 0 8px; }
   .project.wide, .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .case, .case:nth-child(even) { gap: 40px; }
   .case:nth-child(even) .easel { order: 0; }
