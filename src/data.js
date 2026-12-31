@@ -1,4 +1,6 @@
 import localheart from './assets/img/localheart.webp'
+import crmTeam from './assets/img/crm-team.webp'
+import crmCard from './assets/img/crm-card.webp'
 import campus from './assets/img/campus.webp'
 import financehub from './assets/img/financehub.webp'
 import pokeble from './assets/img/pokeble.webp'
@@ -44,6 +46,19 @@ export const codeProjects = [
     tags: ['Tauri', 'React', 'TypeScript', 'Rust'],
     live: { href: 'https://mylocalheart.com/', label: 'Visit site' },
     github: `${GITHUB}/LocalHeart`,
+  },
+  {
+    id: 'crm',
+    title: 'Tutoring Lead CRM',
+    line: 'A crowded Notion table, made into a simple CRM.',
+    description:
+      'New leads flow in from Notion within minutes, and each becomes a card with its details, contact log, pipeline stage and next contact date. Staff can see who to contact today, plan ahead in a calendar, assign leads and track trials.',
+    image: crmTeam,
+    alt: 'The CRM’s team view with invented people: each lead is a name tag under the person looking after it',
+    size: [1776, 999],
+    date: '2026',
+    tags: ['JavaScript', 'Cloudflare Workers', 'D1', 'Notion API'],
+    note: 'Private work project, shown with invented people.',
   },
   {
     id: 'campus',
@@ -180,6 +195,28 @@ export const artProjects = [
 ]
 
 export const designProjects = [
+  {
+    id: 'crm',
+    title: 'Tutoring Lead CRM',
+    description:
+      'A web app that turns a tutoring company’s crowded Notion table into a simple CRM for its sales team. Shown with invented people.',
+    image: crmCard,
+    alt: 'A lead’s card in the CRM, for an invented person: outcome buttons, who it is assigned to, contact details and call notes',
+    size: [1800, 1290],
+    date: '2026',
+    fields: 'Product and interface design',
+    tools: ['JavaScript', 'CSS', 'Cloudflare Workers'],
+    fixesTitle: 'What it fixed from the original Notion setup',
+    fixes: [
+      ['Hard to scan', 'Each lead was a row in a very wide table. Now it’s a name tag that opens into a clean card.'],
+      ['Spread out', 'Applications, trials and sign-ups sat in three tables, so one person could appear several times. Now matching records join into one card, and possible duplicates are flagged.'],
+      ['Buried call notes', 'Contact history was crammed into long text fields. Now every lead has a dated contact log.'],
+      ['Easy to miss follow-ups', 'Now there’s a Today view, a calendar and overdue flags, and new leads are marked late if nobody contacts them within two days.'],
+      ['Manual updates', 'Now one “Contacted today” button logs the call, moves the pipeline stage forward and asks for the next contact date.'],
+      ['Unclear ownership', 'Now staff can see just their own leads, claim new ones and get a notice when one is assigned to them.'],
+      ['Clutter', 'Old and finished leads sat among active ones. Now they’re sorted or archived.'],
+    ],
+  },
   {
     id: 'fireup',
     title: 'FireUp Energy Drink',
