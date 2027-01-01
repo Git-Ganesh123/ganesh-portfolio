@@ -1,41 +1,32 @@
-import Reveal from '../components/Reveal.jsx'
 import { designProjects } from '../data.js'
-import Easel from '../gallery/Easel.jsx'
-import RoomHead from '../gallery/RoomHead.jsx'
+import Room from '../gallery/Room.jsx'
+
+const pieces = designProjects.map((p) => ({
+  id: p.id,
+  title: p.title,
+  ratio: p.size[0] / p.size[1],
+  alt: p.alt,
+  face: <img src={p.image} alt="" width={p.size[0]} height={p.size[1]} decoding="sync" />,
+  line: p.fields,
+  text: p.description,
+  more: p.fixes && (
+    <>
+      <h2>{p.fixesTitle}</h2>
+      <dl className="facts">
+        {p.fixes.map(([problem, fix]) => (
+          <div key={problem}>
+            <dt>{problem}</dt>
+            <dd>{fix}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  ),
+  note: `${p.date}. Made with ${p.tools.join(', ')}.`,
+}))
 
 export default function Design() {
   return (
-    <div className="wrap">
-      <RoomHead title="Design work on the side">Product, brand and web work for real companies.</RoomHead>
-      <div className="cases">
-        {designProjects.map((p) => (
-          <Reveal as="article" key={p.id} className="case" style={{ '--ratio': p.size[0] / p.size[1] }}>
-            <Easel ratio={p.size[0] / p.size[1]}>
-              <img src={p.image} alt={p.alt} width={p.size[0]} height={p.size[1]} />
-            </Easel>
-            <div className="wall-label">
-              <h2>{p.title}</h2>
-              <p>{p.description}</p>
-              <p className="medium">
-                {p.fields}, {p.date}. Made with {p.tools.join(', ')}.
-              </p>
-            </div>
-            {p.fixes && (
-              <div className="fixes">
-                <h3>{p.fixesTitle}</h3>
-                <dl>
-                  {p.fixes.map(([problem, fix]) => (
-                    <div key={problem}>
-                      <dt>{problem}</dt>
-                      <dd>{fix}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
-          </Reveal>
-        ))}
-      </div>
-    </div>
+    <Room page="design" title="Design work on the side" intro="Product, brand and web work for real companies." hint="Pick one to see it up close." pieces={pieces} area={275} step={30} />
   )
 }

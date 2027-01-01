@@ -33,6 +33,8 @@ export const pages = [
   { key: 'contact', label: 'Contact', invite: 'Say hello' },
 ]
 
+// They stand in a circle in this order. LocalHeart is in the middle when the page opens, with
+// the next ones on its right and the last ones on its left.
 export const codeProjects = [
   {
     id: 'localheart',
@@ -42,7 +44,7 @@ export const codeProjects = [
       'A desktop app that checks what your computer can run, downloads an AI model in one click and lets you chat with it. Free, private and works offline on Mac, Windows and Linux.',
     image: localheart,
     alt: 'LocalHeart banner reading: Your own AI. On your computer.',
-    size: [1760, 820],
+    size: [1740, 800],
     date: '2026',
     tags: ['Tauri', 'React', 'TypeScript', 'Rust'],
     live: { href: 'https://mylocalheart.com/', label: 'Visit site' },
@@ -75,21 +77,6 @@ export const codeProjects = [
     note: 'Private work project, shown with invented people.',
   },
   {
-    id: 'campus',
-    title: 'UniMelb Campus Sim',
-    line: 'Walk the campus before your first day.',
-    description:
-      'A 3D walking simulator of the Parkville and Southbank campuses, built from real map data: 7,350 buildings, moving trams, a campus directory and walking directions to your next class.',
-    image: campus,
-    alt: 'UniMelb Campus Sim start screen over a 3D view of Parkville',
-    size: [1280, 720],
-    date: '2026',
-    tags: ['Three.js', 'JavaScript', 'Python', 'OpenStreetMap'],
-    live: { href: 'https://git-ganesh123.github.io/UnimelbGuide/', label: 'Play it' },
-    github: `${GITHUB}/UnimelbGuide`,
-    visits: SIM_PATH,
-  },
-  {
     id: 'proptesting',
     title: 'Proptesting',
     line: 'A Claude skill that hunts for real bugs.',
@@ -100,20 +87,6 @@ export const codeProjects = [
     tags: ['Claude skill', 'Python', 'Hypothesis', 'fast-check'],
     live: { href: 'https://www.agensi.io/skills/intent-pbt', label: 'Get it on Agensi' },
     github: `${GITHUB}/proptesting`,
-  },
-  {
-    id: 'financehub',
-    title: 'Finance Hub',
-    line: 'All your investments in one number.',
-    description:
-      'A private desktop app that adds up your shares, ETFs, savings and term deposits, with live prices and graphs. There is no account to make, and your holdings stay encrypted on your own computer.',
-    image: financehub,
-    alt: 'Finance Hub showing a made-up portfolio: one total and a graph, beside shares, ETFs, savings and term deposits',
-    size: [1600, 1000],
-    date: '2026',
-    tags: ['Tauri', 'Rust', 'JavaScript'],
-    live: { href: 'https://git-ganesh123.github.io/PersonalFinanceHub/', label: 'Visit site' },
-    github: `${GITHUB}/PersonalFinanceHub`,
   },
   {
     id: 'pokeble',
@@ -155,6 +128,35 @@ export const codeProjects = [
     tags: ['JavaScript', 'HTML', 'CSS'],
     github: `${GITHUB}/RuTimer`,
   },
+  {
+    id: 'financehub',
+    title: 'Finance Hub',
+    line: 'All your investments in one number.',
+    description:
+      'A private desktop app that adds up your shares, ETFs, savings and term deposits, with live prices and graphs. There is no account to make, and your holdings stay encrypted on your own computer.',
+    image: financehub,
+    alt: 'Finance Hub showing a made-up portfolio: one total and a graph, beside shares, ETFs, savings and term deposits',
+    size: [1600, 1000],
+    date: '2026',
+    tags: ['Tauri', 'Rust', 'JavaScript'],
+    live: { href: 'https://git-ganesh123.github.io/PersonalFinanceHub/', label: 'Visit site' },
+    github: `${GITHUB}/PersonalFinanceHub`,
+  },
+  {
+    id: 'campus',
+    title: 'UniMelb Campus Sim',
+    line: 'Walk the campus before your first day.',
+    description:
+      'A 3D walking simulator of the Parkville and Southbank campuses, built from real map data: 7,350 buildings, moving trams, a campus directory and walking directions to your next class.',
+    image: campus,
+    alt: 'UniMelb Campus Sim start screen over a 3D view of Parkville',
+    size: [1280, 720],
+    date: '2026',
+    tags: ['Three.js', 'JavaScript', 'Python', 'OpenStreetMap'],
+    live: { href: 'https://git-ganesh123.github.io/UnimelbGuide/', label: 'Play it' },
+    github: `${GITHUB}/UnimelbGuide`,
+    visits: SIM_PATH,
+  },
 ]
 
 export const artProjects = [
@@ -193,7 +195,7 @@ export const artProjects = [
     description:
       'I kept picturing an empty room that still felt like someone lived there. I used AI to work out a base image, then sketched this from it.',
     image: room,
-    size: [1179, 1272],
+    size: [1175, 1135],
     date: '2023',
     medium: 'Graphite pencil',
   },
@@ -202,7 +204,7 @@ export const artProjects = [
     title: 'Michelangelo Revamped',
     description: 'My graphite take on one of the most famous artworks of all time.',
     image: creation,
-    size: [1118, 728],
+    size: [1074, 710],
     date: '2024',
     medium: 'Graphite pencil',
   },

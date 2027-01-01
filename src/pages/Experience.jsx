@@ -1,71 +1,68 @@
 import { LinkedIn } from '../components/Icons.jsx'
 import JobLogo, { isCurrent } from '../components/JobLogo.jsx'
 import Magnetic from '../components/Magnetic.jsx'
-import Reveal from '../components/Reveal.jsx'
-import { education, jobs, LINKEDIN, skills } from '../data.js'
-import Easel from '../gallery/Easel.jsx'
-import RoomHead from '../gallery/RoomHead.jsx'
+import { education, jobs, LINKEDIN } from '../data.js'
+import Room from '../gallery/Room.jsx'
 
 const month = (ym) =>
   new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 
-function Board({ children }) {
-  return (
-    <Reveal as="article" className="board">
-      <Easel>{children}</Easel>
-    </Reveal>
-  )
-}
+// A white board with its name at the foot, so it needs no other label.
+const board = (id, title, top, foot) => ({
+  id,
+  title,
+  named: true,
+  ratio: 3 / 4,
+  face: (
+    <span className="board">
+      {top}
+      <strong>{title}</strong>
+      {foot}
+    </span>
+  ),
+})
+
+const pieces = [
+  ...jobs.map((job) => {
+    const dates = `${month(job.from)} – ${month(job.to)}`
+    return {
+      ...board(job.id, job.company, <JobLogo job={job} />, <span className="mono">{dates}</span>),
+      line: job.role,
+      text: job.description,
+      note: (
+        <>
+          {dates}
+          {isCurrent(job) && <> <strong>Now</strong></>}
+          {job.note && <><br />{job.note}</>}
+        </>
+      ),
+    }
+  }),
+  {
+    ...board('education', 'Education', <span className="board-list">{education.map((e) => <span key={e.school}>{e.school.split(',')[0]}</span>)}</span>),
+    more: (
+      <ul className="entries">
+        {education.map((e) => (
+          <li key={e.school}>
+            <h2>{e.school}</h2>
+            <p className="mono">{e.date}</p>
+            <p>{e.description}</p>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+]
 
 export default function Experience() {
   return (
-    <div className="wrap">
-      <RoomHead title="Experience">Where I’ve worked, what I study and what I use.</RoomHead>
-
-      <section className="rail" aria-label="Work, education and skills">
-        {jobs.map((job) => (
-          <Board key={job.id}>
-            <JobLogo job={job} />
-            <h2>{job.company}</h2>
-            <p className="board-role">{job.role}</p>
-            <p>{job.description}</p>
-            <p className="board-date">
-              {month(job.from)} – {month(job.to)}
-              {isCurrent(job) && <strong>Now</strong>}
-              {job.note && <span>{job.note}</span>}
-            </p>
-          </Board>
-        ))}
-        <Board>
-          <h2>Education</h2>
-          <ul className="entries">
-            {education.map((e) => (
-              <li key={e.school}>
-                <h3>{e.school}</h3>
-                <p>{e.description}</p>
-                <p>{e.date}</p>
-              </li>
-            ))}
-          </ul>
-        </Board>
-        <Board>
-          <h2>Skills</h2>
-          <ul className="entries">
-            {Object.entries(skills).map(([name, items]) => (
-              <li key={name}>
-                <h3>{name}</h3>
-                <p>{items.join(', ')}</p>
-              </li>
-            ))}
-          </ul>
-        </Board>
-      </section>
-
-      <p className="room-end">
+    <>
+      <Room page="experience" title="Experience" intro="Where I’ve worked and what I study." hint="Pick a board to see it up close." pieces={pieces} area={240} step={25} columns={0.44} />
+      <p className="room-end wrap">
         <Magnetic href={LINKEDIN} target="_blank" rel="noreferrer" className="primary">
           <LinkedIn size={20} /> Connect on LinkedIn
         </Magnetic>
       </p>
-    </div>
+    </>
   )
 }
