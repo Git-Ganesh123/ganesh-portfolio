@@ -3,9 +3,9 @@ import { LEDGE, PEAK, SPREAD } from './Easel.jsx'
 // The room, in page pixels before it is scaled to the screen. The easels stand on a circle
 // and face its middle. The visitor looks in from outside it, from a little above the works.
 export const EYE = 1500 // from the visitor to the screen
-export const DEPTH = 375 // from the screen to the easel in the middle
-export const RADIUS = 812
-export const TILT = 4 // degrees the picked work stays turned, toward its description
+const DEPTH = 375 // from the screen to the easel in the middle
+const RADIUS = 812
+const TILT = 4 // degrees a picked work stays turned, toward its description
 const GAP = 24 // between the banner and the nearest easel
 const LABEL = 52 // a name under the lowest foot, and the air below it
 
@@ -78,18 +78,13 @@ export function plan(box, { area, step, columns }, works) {
     const s = sizes[i]
     const peak = (tall - LEDGE - h) * s // how much of the easel shows above this work
     const y = stacked ? panel - 46 - (h / 2) * s : Math.max(panel / 2, 32 + peak + (h / 2) * s)
-    const scale = s / u
-    return {
-      s,
-      x: (box.left + column / 2 - width / 2) / s,
-      y: (top + y - eye) / s + LEDGE + h / 2 - (above + tall),
-      z: EYE * (1 - 1 / scale),
-    }
+    const at = [(box.left + column / 2 - width / 2) / s, (top + y - eye) / s + LEDGE + h / 2, EYE * (1 - u / s)]
+    return { s, place: `translate3d(${at.map((v) => `${v}px`)}) rotateY(${stacked ? 0 : TILT}deg) translateZ(0px)` }
   })
   return {
     u, eye, tall, reach, solo, all, stacked, column, panel, views,
-    step: turn,
-    floor: above + tall,
+    // An easel's own place on the circle. Written like its place up close, so it can glide between them.
+    place: (k) => `translate3d(0px, ${above + tall}px, ${RADIUS - DEPTH}px) rotateY(${-k * turn}deg) translateZ(${-RADIUS}px)`,
     fine: Math.max(1, u), // how large to draw the easels, so the nearest are sharp
     pitch: u * far * RADIUS * sin(turn), // how far a hand moves to turn the room by one easel
     name: (k) => {

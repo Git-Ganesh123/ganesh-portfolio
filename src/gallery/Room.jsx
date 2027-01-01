@@ -6,14 +6,14 @@ import Relief from '../components/Relief.jsx'
 import { pages } from '../data.js'
 import { href, usePiece } from '../router.js'
 import Easel from './Easel.jsx'
-import { DEPTH, EYE, plan, RADIUS, sized, TILT } from './plan.js'
+import { EYE, plan, sized } from './plan.js'
 import Sheet from './Sheet.jsx'
 import useTurn from './useTurn.js'
 
 const clamp = (min, v, max) => Math.max(min, Math.min(v, max))
 
-// A round room of easels. Picking one flies the visitor up to it: the banner rolls down the
-// wall behind it, and its description swings open beside it.
+// A round room of easels. The one that is picked glides out of the row to stand in front of
+// the painted panel, which the banner grows into, and its description slides out beside it.
 // Each of `pieces` has an id, a title, the ratio of its face, and what Sheet says about it.
 export default function Room({ page, title, intro, hint, pieces, area = 235, step = 26, columns = 0.54, viewer = false }) {
   const chosen = usePiece()
@@ -58,11 +58,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   const loop = ring && count >= 2 * view.reach + 3 // and enough of them to go all the way round
   const { turn, setTurn, held, ...hands } = useTurn({ count, loop, enabled: ring && !piece, pitch: view?.pitch })
 
-  useEffect(() => {
-    if (open >= 0) setTurn(open)
-  }, [open, setTurn])
-
-  const middle = piece ? open : view?.all ? (count - 1) / 2 : turn
+  const middle = view?.all ? (count - 1) / 2 : turn
   const spots = pieces.map((_, i) => (loop ? i - middle - count * Math.round((i - middle) / count) : i - middle))
   // An easel that goes round the back of the room jumps there, out of sight.
   const was = useRef(spots)
@@ -70,6 +66,13 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   useEffect(() => {
     was.current = spots
   })
+  // The row stays as it was behind the picked easel. Moving on from there, or arriving from
+  // outside, turns the hidden room so that the easel has its place in view to go back to.
+  const from = useRef(-1)
+  useEffect(() => {
+    if (open >= 0 && (from.current >= 0 || Math.abs(was.current[open]) > (view?.reach ?? 0))) setTurn(open)
+    from.current = open
+  }, [open, view, setTurn])
 
   const go = useCallback(
     (n) => {
@@ -106,14 +109,13 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
     last.current = open
   }, [open, piece, page])
 
-  // A browser draws each easel once, at its size in the room, and stretches that as the camera
-  // comes closer. So the picked one is drawn again at its size up close, and shrunk to fit.
+  // A browser draws each easel once, at its size in the row, and stretches that as it comes
+  // closer. So one that is pointed at is drawn again at its size up close, and shrunk to fit.
   const [fine, setFine] = useState(open)
   useEffect(() => {
     if (open >= 0) setFine(open)
   }, [open])
 
-  const near = view?.views[open]
   const shown = loop ? ((Math.round(middle) % count) + count) % count : Math.round(middle)
 
   const lean = (e) => {
@@ -154,14 +156,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
           <div className="scene" style={{ perspective: EYE * view.u, perspectiveOrigin: `50% ${view.eye}px` }}>
             <div className="eye" style={{ top: view.eye, transform: `scale3d(${view.u}, ${view.u}, ${view.u})` }}>
               <div className="drift" ref={drift}>
-                <ul
-                  className="world"
-                  style={{
-                    transform: near
-                      ? `translate3d(${near.x}px, ${near.y}px, ${near.z}px) rotateY(${view.stacked ? 0 : TILT}deg) translateZ(${DEPTH}px)`
-                      : `translate3d(0px, 0px, ${-DEPTH}px) rotateY(0deg) translateZ(${DEPTH}px)`,
-                  }}
-                >
+                <ul className="world">
                   {pieces.map((p, i) => {
                     const k = spots[i]
                     const { w, h } = works[i]
@@ -174,7 +169,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
                         data-named={!view.solo || Math.abs(k) < 0.5}
                         style={{
                           '--side': clamp(-1, k / 2, 1),
-                          transform: `translate3d(0, ${view.floor}px, ${RADIUS - DEPTH}px) rotateY(${-k * view.step}deg) translateZ(${-RADIUS}px)`,
+                          transform: i === open ? view.views[i].place : view.place(k),
                         }}
                       >
                         <a
@@ -186,6 +181,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
                           aria-hidden={piece ? true : undefined}
                           data-zoom={viewer && i === open}
                           style={{ '--w': w, '--h': h, '--fine': Math.max(view.fine, i === open || i === fine ? view.views[i].s : 1) }}
+                          onPointerEnter={(e) => e.pointerType === 'mouse' && !piece && !held && setFine(i)}
                           onFocus={(e) => ring && !piece && e.currentTarget.matches(':focus-visible') && setTurn((t) => t + k)}
                           onClick={(e) => {
                             if (!piece) return

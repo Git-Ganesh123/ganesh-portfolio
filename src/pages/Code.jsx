@@ -11,7 +11,7 @@ const pieces = codeProjects.map((p, i) => ({
   share: i === 0 ? 1.16 : 1, // the main one
   alt: p.alt,
   face: p.image ? (
-    <img src={p.image} alt="" width={p.size[0]} height={p.size[1]} />
+    <img src={p.image} alt="" width={p.size[0]} height={p.size[1]} decoding="sync" />
   ) : (
     <span className="lettering">
       {p.rules.map((rule) => (

@@ -5,7 +5,7 @@ const pieces = artProjects.map((p) => ({
   ...p,
   ratio: p.size[0] / p.size[1],
   alt: p.title,
-  face: <img src={p.image} alt="" width={p.size[0]} height={p.size[1]} />,
+  face: <img src={p.image} alt="" width={p.size[0]} height={p.size[1]} decoding="sync" />,
   line: p.medium,
   text: p.description,
   note: p.date,
