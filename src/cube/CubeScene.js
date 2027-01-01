@@ -1,16 +1,13 @@
 import {
   BackSide,
   BoxGeometry,
+  BufferGeometry,
   CanvasTexture,
   Color,
-  DataTexture,
-  DataUtils,
   DirectionalLight,
   Euler,
-  ExtrudeGeometry,
+  Float32BufferAttribute,
   Group,
-  HalfFloatType,
-  LinearFilter,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
@@ -23,7 +20,7 @@ import {
   Quaternion,
   Raycaster,
   Scene,
-  Shape,
+  ShaderChunk,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -92,35 +89,50 @@ const ROOM = [
   ['#2f5dff', 6, [0, 0, -11.6], [16, 8, 0.1]],
 ]
 
-// A tile: a square with round corners, and a soft edge all the way round.
-function tileShape(size, radius) {
-  const r = size / 2
-  const shape = new Shape()
-  shape.moveTo(-r + radius, -r)
-  shape.lineTo(r - radius, -r).quadraticCurveTo(r, -r, r, -r + radius)
-  shape.lineTo(r, r - radius).quadraticCurveTo(r, r, r - radius, r)
-  shape.lineTo(-r + radius, r).quadraticCurveTo(-r, r, -r, r - radius)
-  shape.lineTo(-r, -r + radius).quadraticCurveTo(-r, -r, -r + radius, -r)
-  return shape
-}
-
-// Each tile swells a little toward its middle, so light rolls across it instead of
-// filling it flat. Half floats, because eight bits would show as steps.
-const TILE = 0.884
-function swelling(amount, n = 32) {
-  const data = new Uint16Array(n * n * 4)
-  for (let i = 0; i < n * n; i++) {
-    const x = (((i % n) + 0.5) / n * 2 - 1) * amount
-    const y = ((Math.floor(i / n) + 0.5) / n * 2 - 1) * amount
-    const normal = [x, y, Math.sqrt(1 - x * x - y * y), 1]
-    data.set(normal.map((v) => DataUtils.toHalfFloat(v * 0.5 + 0.5)), i * 4)
+// A tile: a square with round corners and a soft edge, built as rings from its foot up to
+// its middle. The normals lean out a little more the farther they are from the middle, as
+// if it swelled, so light rolls across it instead of filling it flat.
+function buildTile({ size = 0.884, corner = 0.15, edge = 0.032, swell = 0.3, arc = 8, steps = 5 } = {}) {
+  const half = size / 2
+  // Each ring: how far out it reaches, how round its corners are, its height, its slope.
+  const rings = [[half, corner, -0.03, 0]]
+  for (let i = 0; i <= steps; i++) {
+    const slope = (i / steps) * QUARTER
+    const inset = edge * (1 - Math.cos(slope))
+    rings.push([half - inset, corner - inset, edge * Math.sin(slope), slope])
   }
-  const map = new DataTexture(data, n, n, undefined, HalfFloatType)
-  map.minFilter = map.magFilter = LinearFilter
-  map.repeat.setScalar(1 / TILE)
-  map.offset.setScalar(0.5)
-  map.needsUpdate = true
-  return map
+  const points = []
+  const normals = []
+  for (const [reach, round, z, slope] of rings) {
+    for (let side = 0; side < 4; side++) {
+      for (let i = 0; i <= arc; i++) {
+        const a = (side + i / arc) * QUARTER
+        const x = (side === 0 || side === 3 ? 1 : -1) * (reach - round) + round * Math.cos(a)
+        const y = (side < 2 ? 1 : -1) * (reach - round) + round * Math.sin(a)
+        const up = Math.sin(slope)
+        points.push(x, y, z)
+        normals.push(...new Vector3(Math.cos(a) * Math.cos(slope) + x * swell * up, Math.sin(a) * Math.cos(slope) + y * swell * up, up).normalize())
+      }
+    }
+  }
+  const around = 4 * (arc + 1)
+  const middle = points.length / 3
+  points.push(0, 0, edge)
+  normals.push(0, 0, 1)
+  const faces = []
+  for (let r = 0; r < rings.length; r++) {
+    for (let i = 0; i < around; i++) {
+      const a = r * around + i
+      const b = r * around + ((i + 1) % around)
+      if (r === rings.length - 1) faces.push(a, b, middle)
+      else faces.push(a, b, a + around, b, b + around, a + around)
+    }
+  }
+  const tile = new BufferGeometry()
+  tile.setAttribute('position', new Float32BufferAttribute(points, 3))
+  tile.setAttribute('normal', new Float32BufferAttribute(normals, 3))
+  tile.setIndex(faces)
+  return tile
 }
 
 const easeOut = (t) => 1 - Math.pow(1 - t, 3)
@@ -240,30 +252,29 @@ export class CubeScene {
     this.wake()
   }
 
+  // Where only a corner of a pixel is covered, read the normal from inside the shape.
+  // Read at the pixel's centre it can point away, which leaves dark specks along edges.
+  clean(material) {
+    material.onBeforeCompile = (shader) => {
+      for (const part of ['vertex', 'fragment']) {
+        const name = `normal_pars_${part}`
+        const chunk = ShaderChunk[name].replace('varying vec3 vNormal', 'centroid varying vec3 vNormal')
+        shader[`${part}Shader`] = shader[`${part}Shader`].replace(`#include <${name}>`, chunk)
+      }
+    }
+    return material
+  }
+
   buildCube() {
-    const body = new MeshPhysicalMaterial({
-      color: '#0b0c10',
-      roughness: 0.42,
-      clearcoat: 0.5,
-      clearcoatRoughness: 0.25,
-    })
+    const body = this.clean(
+      new MeshPhysicalMaterial({ color: '#0b0c10', roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25 }),
+    )
     const bodyGeometry = new RoundedBoxGeometry(0.985, 0.985, 0.985, 4, 0.12)
-    const bevel = { depth: 0.02, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 4, curveSegments: 8 }
-    const tileGeometry = new ExtrudeGeometry(tileShape(0.84, 0.13), bevel)
-    tileGeometry.translate(0, 0, -0.022)
-    const normalMap = swelling(0.13)
-    const tileMaterials = FACES.map(
-      ({ color }) =>
-        new MeshPhysicalMaterial({
-          color,
-          // Satin plastic under a clear coat: soft shading, and a sheen at the edges
-          // rather than a glare that hides the colours.
-          roughness: 0.48,
-          clearcoat: 0.75,
-          clearcoatRoughness: 0.16,
-          normalMap,
-          clearcoatNormalMap: normalMap,
-        }),
+    const tileGeometry = buildTile()
+    // Satin plastic under a clear coat: soft shading, and a sheen at the edges rather than
+    // a glare that hides the colours.
+    const tileMaterials = FACES.map(({ color }) =>
+      this.clean(new MeshPhysicalMaterial({ color, roughness: 0.48, clearcoat: 0.75, clearcoatRoughness: 0.16 })),
     )
     this.cubies = []
     this.tiles = []
@@ -274,18 +285,18 @@ export class CubeScene {
           const cubie = new Group()
           cubie.position.set(x, y, z)
           cubie.userData.home = cubie.position.clone()
-          cubie.add(new Mesh(bodyGeometry, body))
+          const block = new Mesh(bodyGeometry, body)
+          block.castShadow = block.receiveShadow = true
+          cubie.add(block)
           FACES.forEach(({ normal }, face) => {
             const n = new Vector3(...normal)
             if (n.dot(cubie.position) < 0.5) return
             const tile = new Mesh(tileGeometry, tileMaterials[face])
             tile.position.copy(n).multiplyScalar(0.487)
             tile.quaternion.setFromUnitVectors(AXES.z, n)
+            tile.receiveShadow = true
             cubie.add(tile)
             this.tiles.push({ cubie, face, normal: n })
-          })
-          cubie.traverse((o) => {
-            o.castShadow = o.receiveShadow = true
           })
           this.root.add(cubie)
           this.cubies.push(cubie)
@@ -303,11 +314,12 @@ export class CubeScene {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
     this.shadow = new Mesh(
-      new PlaneGeometry(4.6, 4.6),
+      new PlaneGeometry(4.6, 2.9),
       new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false }),
     )
     this.shadow.rotation.x = -Math.PI / 2
-    this.shadow.position.y = -2.7
+    // A little behind the cube, away from the light, so it ends before the canvas does.
+    this.shadow.position.set(0, -2.7, -0.5)
     this.scene.add(this.shadow)
   }
 
@@ -889,7 +901,6 @@ export class CubeScene {
     this.scene.traverse((o) => {
       o.geometry?.dispose()
       o.material?.map?.dispose()
-      o.material?.normalMap?.dispose()
       o.material?.dispose()
     })
     this.envTarget.dispose()

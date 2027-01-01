@@ -95,13 +95,16 @@ main:focus { outline: none; }
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--wall); animation: fade-in 500ms ease-out both; }
 .backdrop img { width: 100%; height: 130%; max-width: none; object-fit: cover; object-position: 50% 0; }
 .backdrop:is([data-room='home'], [data-room='cube']) img { height: 100%; object-position: 50% 100%; }
+/* The tooth of the plaster: a very fine grain, which also keeps the light from showing bands. */
+.backdrop::after, .light::after { content: ''; position: absolute; inset: 0; background: url('./assets/grain.png') 0 0 / 64px; }
 @keyframes fade-in { from { opacity: 0; } }
 
-/* Panels off the wall, lit from behind: shadows that shine. Gradients and shadows, not
-   blurs, because blurred colour shows bands. --s scales the reach of the light. */
-.light { --s: 1; --round: 3px; position: relative; pointer-events: none; }
+/* Panels off the wall, lit from behind: shadows that shine. --s scales the reach of the light. */
+.light { --s: 1; --round: 3px; --far: 0 0 calc(130px * var(--s)) calc(34px * var(--s)) color-mix(in srgb, var(--glow) 26%, transparent); position: relative; pointer-events: none; }
+.light::before, .light::after { inset: -55% -70%; }
+.light::after { -webkit-mask: radial-gradient(closest-side, #000 40%, transparent); mask: radial-gradient(closest-side, #000 40%, transparent); }
 .light::before {
-  content: ''; position: absolute; inset: -55% -70%;
+  content: ''; position: absolute;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 34%, transparent), color-mix(in srgb, var(--glow) 20%, transparent) 42%, color-mix(in srgb, var(--glow) 7%, transparent) 70%, transparent);
 }
 .light > div { position: absolute; inset: 0; }
@@ -112,7 +115,14 @@ main:focus { outline: none; }
     0 0 calc(3px * var(--s)) 1px var(--glow),
     0 0 calc(18px * var(--s)) calc(3px * var(--s)) color-mix(in srgb, var(--glow) 72%, transparent),
     0 0 calc(54px * var(--s)) calc(10px * var(--s)) color-mix(in srgb, var(--glow) 42%, transparent),
-    0 0 calc(130px * var(--s)) calc(34px * var(--s)) color-mix(in srgb, var(--glow) 26%, transparent);
+    var(--far);
+}
+/* Round shapes get their farthest light from the gradient alone. Browsers draw a very wide
+   shadow of a curve in tiles, and the seams between them show. */
+.light[data-piece='art'] { --round: 50%; --far: 0 0 transparent; }
+.light[data-piece='contact'] { --round: 999px 999px 3px 3px; --far: 0 0 transparent; }
+.light:is([data-piece='art'], [data-piece='contact'])::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 44%, transparent), color-mix(in srgb, var(--glow) 32%, transparent) 42%, color-mix(in srgb, var(--glow) 14%, transparent) 62%, color-mix(in srgb, var(--glow) 4%, transparent) 82%, transparent);
 }
 .panels i { background: linear-gradient(172deg, #fbfcfd, #eceef2 65%, #e4e7ec); box-shadow: 0 0 1px 1px color-mix(in srgb, var(--glow) 12%, #fff); }
 
@@ -220,8 +230,10 @@ main:focus { outline: none; }
 .landing-help { max-width: 34rem; min-height: 3.1em; color: var(--ink-soft); font-size: var(--step-lead); font-variant-numeric: tabular-nums; }
 .landing-help strong { color: var(--ink); font-weight: 600; }
 .landing-stage { position: relative; width: 100%; min-height: 0; container-type: size; }
-/* The cube floats in front of a lit panel, as Ganesh stands in front of one next door. */
-.landing-stage .light { --foot: calc(48px + clamp(20px, 4vh, 40px)); position: absolute; left: 50%; top: 5cqh; bottom: calc(var(--floor) + 30px - var(--foot)); width: min(150cqh, 74cqw); translate: -50% 0; animation: light-up 1400ms 300ms ease-out both; }
+/* The cube floats in front of a lit panel and steps out of it, as Ganesh does next door. */
+.landing-stage .light { --foot: calc(48px + clamp(20px, 4vh, 40px)); --s: 0.8; position: absolute; left: 50%; top: 16cqh; bottom: calc(var(--floor) + 30px - var(--foot)); width: min(150cqh, 74cqw); translate: -50% 0; animation: light-up 1400ms 300ms ease-out both; }
+/* Where there is little room at the sides, the panel stands up and the cube is wider than it. */
+@container (max-aspect-ratio: 7/5) { .landing-stage .light { --s: 0.6; top: 7cqh; width: 54cqw; } }
 .landing canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .landing-gate .actions { grid-row: 4; justify-content: center; padding: 0 20px max(clamp(20px, 4vh, 40px), env(safe-area-inset-bottom)); }
 /* Side buttons for a full scramble. A mouse and keyboard have easier ways. */
@@ -344,9 +356,6 @@ main.page.page-resume { overflow-x: clip; }
 .room-title h1 { font-size: var(--step-page); line-height: 0.96; margin-left: -0.025em; }
 .room-title p { font-size: var(--step-lead); line-height: 1.5; color: var(--ink-soft); max-width: 27em; text-wrap: balance; }
 .room-head .light { --s: 0.5; width: clamp(200px, 22vw, 320px); aspect-ratio: 1; margin-right: clamp(16px, 4vw, 56px); }
-.light[data-piece='art'] { --round: 50%; }
-.light[data-piece='contact'] { --round: 999px 999px 3px 3px; }
-.light[data-piece='contact'] { aspect-ratio: 0.72 !important; }
 .room-end { padding-top: 48px; }
 
 /* ── Home ───────────────────────────────────────────────── */
@@ -389,7 +398,7 @@ main.page.page-resume { overflow-x: clip; }
 /* The easel keeps one size for one height of work, so everything in a row stands
    on the same floor. --e is its width as a part of the work's width. */
 .easel { --e: calc(var(--stand, 1.05) / var(--ratio)); position: relative; display: flex; flex-direction: column; align-items: center; }
-.easel-mast { position: relative; z-index: 1; width: calc(var(--e) * 5%); height: auto; aspect-ratio: 38 / 128; object-fit: cover; object-position: 50% 100%; margin-bottom: calc(var(--e) * -1.2%); }
+.easel-mast { position: relative; z-index: 1; width: calc(var(--e) * 5%); height: auto; aspect-ratio: 38 / 128; object-fit: cover; object-position: 50% 100%; margin-bottom: calc(var(--e) * -0.7%); }
 .easel-work { position: relative; width: 100%; background: var(--sheet); box-shadow: 0 0 0 0.5px rgb(12 14 19 / 0.12), 0 2px 4px rgb(12 14 19 / 0.08), 0 30px 50px -28px rgb(12 14 19 / 0.45); }
 .easel-work img { width: 100%; }
 .easel-work > a, .easel-work > button { display: block; width: 100%; }
@@ -400,13 +409,19 @@ main.page.page-resume { overflow-x: clip; }
 
 .wall-label { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .wall-label h2 { font-size: var(--step-title); }
+/* Words beside a work centre on the work itself. The margin makes up for the easel, which
+   has more of itself below the work than above. */
+.projects, .cases, .away { container-type: inline-size; }
+.project.wide .wall-label, .away > :last-child { margin-bottom: 10.6cqw; }
+.case > .wall-label { margin-bottom: 13cqw; }
 .visits { animation: fade-in 250ms ease-out both; white-space: nowrap; }
 
 /* ── Code ───────────────────────────────────────────────── */
 
 .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(72px, 11vh, 120px) clamp(32px, 5.5vw, 80px); }
 .screen { overflow: hidden; }
-.screen img { height: 100%; object-fit: cover; }
+/* Too tall a picture loses its foot, never the title bar. */
+.screen img { height: 100%; object-fit: cover; object-position: 50% 0; }
 .lettering { display: grid; align-content: center; gap: 0.35em; height: 100%; padding: 0 7.5%; background: #0c0e13; color: #fff; font: italic 430 clamp(1.25rem, 2.6vw, 2.375rem) / 1.15 var(--serif); letter-spacing: -0.025em; }
 .project .wall-label { padding-top: 8px; }
 .project-line { font: italic 430 1.4375rem / 1.25 var(--serif); letter-spacing: -0.015em; }
@@ -437,16 +452,15 @@ main.page.page-resume { overflow-x: clip; }
 .logo img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 50%; filter: grayscale(1) contrast(1.15); transition: filter 250ms ease-out; }
 @media (hover: hover) { .board:hover .logo img { filter: none; } }
 .entries { grid-row: 2 / -1; display: grid; align-content: start; gap: 20px; margin-top: 10px; color: var(--ink-soft); }
-.entries li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.entries h3 { font-size: 1rem; letter-spacing: -0.012em; color: var(--ink); }
-.entries p:last-child { flex-basis: 100%; }
+.entries h3 { font-size: 1rem; line-height: 1.35; letter-spacing: -0.012em; color: var(--ink); }
+.entries p { margin-top: 2px; }
 
 /* ── Contact ────────────────────────────────────────────── */
 
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(32px, 6vw, 96px); align-items: center; min-height: calc(100vh - var(--page-top)); padding-block: 24px 56px; }
 /* A lit doorway on the wall, with the ways to reach Ganesh on glass in front of it. */
 .reach { position: relative; padding-top: clamp(120px, 24vh, 220px); }
-.reach .light { --s: 0.9; --round: 999px 999px 3px 3px; position: absolute; inset: 0 auto 0 50%; width: min(66%, 380px); translate: -50% 0; margin-bottom: -28px; }
+.reach .light { --s: 0.9; position: absolute; inset: 0 auto 0 50%; width: min(66%, 380px); translate: -50% 0; margin-bottom: -28px; }
 .reach ul { position: relative; display: grid; grid-auto-rows: minmax(64px, auto); padding: 6px; border-radius: 22px; }
 .reach li { display: grid; }
 .reach .button { padding: 0 20px; border-radius: 16px; font-weight: 500; transition: color 200ms ease-out, scale 150ms ease-out; }
@@ -521,6 +535,7 @@ main.page.page-resume { overflow-x: clip; }
 @media (max-width: 1000px) {
   .menu > a { padding: 0 12px; }
   .project.wide, .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .project.wide .wall-label, .case > .wall-label { margin-bottom: 0; }
   .case:nth-child(even) .easel { order: 0; }
   .fixes { grid-template-columns: minmax(0, 1fr); }
 
@@ -581,6 +596,7 @@ main.page.page-resume { overflow-x: clip; }
   .projects, .contact, .away { grid-template-columns: minmax(0, 1fr); }
   .projects { --stand: 0.95; }
   .project:last-child:nth-child(even) { width: 100%; }
+  .away > :last-child { margin-bottom: 0; }
   .piece { flex-basis: 100%; }
 
   .contact { min-height: 0; padding-block: 32px 40px; }
