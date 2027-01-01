@@ -62,12 +62,17 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   // An easel that goes round the back of the room jumps there, out of sight.
   const was = useRef(spots)
   const jumps = spots.map((k, i) => Math.abs(k - was.current[i]) > count / 2)
+  // One that is opened from out of sight, by its address, fades in where it will stand.
+  const from = useRef(-1)
+  const { fades, left } = useMemo(
+    () => ({ fades: Math.abs(was.current[open]) > (view?.reach ?? 0) + 0.6, left: from.current }),
+    [open], // as things were when it was opened
+  )
   useEffect(() => {
     was.current = spots
   })
   // The row stays as it was behind the picked easel. Moving on from there, or arriving from
   // outside, turns the hidden room so that the easel has its place in view to go back to.
-  const from = useRef(-1)
   useEffect(() => {
     if (open >= 0 && (from.current >= 0 || Math.abs(was.current[open]) > (view?.reach ?? 0))) setTurn(open)
     from.current = open
@@ -132,7 +137,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   const places = view && spots.map((k, i) => ({
     className: 'spot',
     'data-shown': piece ? i === open : view.all || Math.abs(k) < view.reach + (view.reach > 1 ? 0.6 : 1.6),
-    'data-jump': jumps[i],
+    'data-jump': i === open ? fades : jumps[i] && i !== left,
     'data-picked': i === open,
     style: {
       '--w': works[i].w,

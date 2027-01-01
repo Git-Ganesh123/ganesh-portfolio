@@ -195,7 +195,7 @@ export const artProjects = [
     description:
       'I kept picturing an empty room that still felt like someone lived there. I used AI to work out a base image, then sketched this from it.',
     image: room,
-    size: [1179, 1272],
+    size: [1175, 1135],
     date: '2023',
     medium: 'Graphite pencil',
   },

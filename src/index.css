@@ -152,6 +152,8 @@ main:focus { outline: none; }
 /* Windows high contrast drops shadows, so there the scenery goes and every panel gets a real edge. */
 @media (forced-colors: active) {
   .backdrop, .relief { display: none; }
+  .cells i::before { background: GrayText; }
+  .cells::after { background: Highlight; }
   .glass { background: Canvas !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass, .menu-cell, .tile, .button.primary, .easel-face, .sheet, .banner { border: 1px solid; }
 }
@@ -428,16 +430,17 @@ main.page.page-resume { overflow-x: clip; }
 /* An easel is a set of flat pieces, and each finds its own place in the room: `--at` is the
    middle of the floor between its feet. They share no 3D space, where browsers can lose parts
    of things that stand close together. */
-.spot { --near: var(--at) translateZ(var(--step, 0px)); --corner: translate(calc(var(--w) * -0.5px), calc(var(--h) * -1px - 140px)); position: absolute; left: 0; top: 0; transition: opacity 280ms ease-out, z-index 0s 560ms; }
+.spot { --near: var(--at) translateZ(var(--step, 0px)); --corner: translate(calc(var(--w) * -0.5px), calc(var(--h) * -1px - 140px)); position: absolute; left: 0; top: 0; transition: opacity 320ms ease-in-out, z-index 0s 560ms; }
 .spot[data-shown='false'] { opacity: 0; }
 .room[data-open='true'] .spot { transition: opacity 200ms ease-out; }
 .spot > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform var(--move), opacity 200ms ease-out; }
 .room[data-held='true'] { --move: 0ms; cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .spot[data-jump='true'], .spot[data-jump='true'] > * { transition: none; }
+.spot[data-picked='true'][data-jump='true'] { animation: fade-in 280ms 120ms ease-out backwards; }
 
-.easel-shade { max-width: none; transform: var(--near) translateZ(-12px) rotateX(90deg) translate(-330px, -430px); }
+.easel-shade { max-width: none; transform: var(--near) rotateX(90deg) translate(-330px, -430px); }
 .spot[data-picked='true'] .easel-shade { opacity: 0.8; }
-.easel-back { width: 8px; transform: var(--near) translate3d(-4px, calc(6px - var(--tall) * 1px), -15px) rotateX(var(--lean)); background: linear-gradient(90deg, #494b50, #232428 40%); }
+.easel-back { width: 10px; padding: 1px; transform: var(--near) translate3d(-5px, calc(6px - var(--tall) * 1px), -3px) rotateX(var(--lean)); background: linear-gradient(90deg, #494b50, #232428 40%) content-box; }
 /* The work is a canvas with a thickness, and turned away from the light it is a little darker. */
 .easel-side { width: 10px; height: calc(var(--h) * 1px); transform: var(--near) var(--corner) rotateY(90deg); background: #c9c5bc; }
 .easel-side[data-side='right'] { transform: var(--near) var(--corner) translate(calc(var(--w) * 1px)) rotateY(90deg); background: #dbd8d1; }
@@ -449,14 +452,15 @@ main.page.page-resume { overflow-x: clip; }
 .work[data-zoom='true'] { cursor: zoom-in; }
 .work:focus-visible { border-radius: 2px; outline-offset: 8px; }
 /* A browser draws a layer once and stretches it as it comes closer. So this one is laid out
-   `--fine` times as large as it is, and shrunk to fit. Sizes on the face are in em to match. */
+   `--fine` times as large as it is, and shrunk to fit. Sizes on the face are in em to match.
+   The legs keep a pixel clear of the edges of their layers, which are not drawn as smoothly. */
 .easel-front { position: absolute; left: 0; top: 0; width: calc(100% * var(--fine)); height: calc(100% * var(--fine)); font-size: calc(1rem * var(--fine)); transform-origin: 0 0; scale: calc(1 / var(--fine)); will-change: transform; }
 .easel-front > * { position: absolute; }
 .easel-face { inset: 0; overflow: hidden; background: #fff; }
 .easel-face > img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .easel-face::after { content: ''; position: absolute; inset: 0; background: rgb(38 32 22 / calc(0.025 - 0.025 * var(--side, 0))); box-shadow: inset 0 0 0 calc(0.5px * var(--fine)) rgb(16 17 20 / 0.16); }
 .easel-ledge { left: 16%; right: 16%; top: 100%; height: calc(8px * var(--fine)); border-radius: calc(1px * var(--fine)); background: linear-gradient(#5b5d62, #2b2c30 28%, #1c1d20); }
-.easel-frame { left: calc(50% - 1px * var(--half) * var(--fine)); bottom: calc(-140px * var(--fine)); width: calc(2px * var(--half) * var(--fine)); height: calc(1px * var(--tall) * var(--fine)); fill: none; stroke: #26272b; pointer-events: none; }
+.easel-frame { left: calc(50% - 1px * var(--half) * var(--fine)); bottom: calc(-142px * var(--fine)); width: calc(2px * var(--half) * var(--fine)); height: calc(1px * (var(--tall) + 2) * var(--fine)); fill: none; stroke: #26272b; pointer-events: none; }
 .easel-gleam { stroke: rgb(255 255 255 / 0.26); }
 /* Names stay under the feet of their easels. They face the visitor and stay one size. */
 .spot > .work-name { left: -120px; width: 240px; transform-origin: 120px 0; transform: var(--near) var(--under); text-align: center; font-weight: 550; font-size: clamp(1.0625rem, 0.8rem + 0.3vw, 1.25rem); line-height: 1.25; letter-spacing: -0.018em; cursor: pointer; transition: transform var(--move), opacity 250ms ease-out 260ms; }
@@ -468,8 +472,9 @@ main.page.page-resume { overflow-x: clip; }
 .paint { position: absolute; inset: var(--top) 0 auto; height: var(--panel); }
 .paint::before { content: ''; position: absolute; inset: 0; border-radius: 3px; box-shadow: var(--shade); opacity: 0; transition: opacity 120ms ease-out; }
 .room[data-open='true'] .paint::before { opacity: 1; transition: opacity 300ms ease-out 400ms; }
-.paint i { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(150deg, var(--hue), color-mix(in srgb, var(--hue) 88%, #000)); transform-origin: 50% 0; transform: scaleY(var(--roll)); transition: transform var(--move); }
-.room[data-open='true'] .paint i { transform: none; }
+.paint i { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(150deg, var(--hue), color-mix(in srgb, var(--hue) 88%, #000)); transform-origin: 50% 0; transform: scaleY(var(--roll)); clip-path: inset(0); transition: transform var(--move); }
+/* Once the description is out, no paint is left under it to show as a thin line round its edges. */
+.room[data-open='true'] .paint i { transform: none; clip-path: inset(0 calc(100% - var(--column) - 8px) 0 0); transition: transform var(--move), clip-path 0s 640ms; }
 
 /* A glass bar to turn the room, with a cell for every easel. */
 .turner { position: absolute; left: 50%; bottom: calc(var(--spill) + clamp(16px, 3vh, 28px)); translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 16px; pointer-events: auto; animation: fade-in 250ms 300ms ease-out backwards; }
@@ -491,8 +496,10 @@ main.page.page-resume { overflow-x: clip; }
 .sheet-bar .icon-button { width: 44px; height: 44px; }
 @media (hover: hover) { .quiet:hover { background-color: rgb(16 17 20 / 0.06); } }
 .sheet-body { flex: 1; display: flex; flex-direction: column; gap: clamp(12px, 1.9vh, 20px); padding: clamp(6px, 1.6vh, 20px) clamp(24px, 3vw, 46px) clamp(22px, 3.4vh, 36px); animation: page-in 420ms 160ms var(--ease) backwards; }
+.sheet-body[data-next='true'] { animation: fade-in 260ms 120ms ease-out backwards; }
 @keyframes page-in { from { opacity: 0; transform: translateX(-20px); } }
 .room[data-stacked='true'] .sheet-body { animation-name: fade-in; }
+.room[data-stacked='true'] .sheet-body[data-next='true'] { animation-delay: 0ms; }
 .sheet h2 { font-size: clamp(2.25rem, 1.3rem + 2.5vw, 3.75rem); line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; margin-left: -0.03em; }
 .sheet-line { font: italic 430 clamp(1.375rem, 1.1rem + 0.95vw, 1.8125rem) / 1.22 var(--serif); letter-spacing: -0.022em; text-wrap: balance; }
 .sheet-text { font-size: clamp(1.125rem, 0.72rem + 0.72vw, 1.5625rem); line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-soft); max-width: 60ch; }
@@ -503,7 +510,7 @@ main.page.page-resume { overflow-x: clip; }
 .sheet-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; padding-top: 12px; }
 .sheet .mono strong { margin-left: 12px; font-weight: 500; color: var(--blue); }
 /* A longer page fades out at the foot, to show that there is more of it. */
-.sheet::after { content: ''; position: sticky; bottom: 0; flex: none; height: 40px; margin-top: -40px; background: linear-gradient(rgb(249 248 246 / 0), #f9f8f6); pointer-events: none; }
+.sheet::after { content: ''; position: sticky; bottom: 0; flex: none; height: 40px; margin-top: -40px; background: linear-gradient(rgb(249 248 246 / 0) 30%, #f9f8f6); pointer-events: none; }
 
 /* Upright screens: the easel on top, and its description slides up over the foot of it. */
 .room[data-stacked='true'] .detail { z-index: 3; }

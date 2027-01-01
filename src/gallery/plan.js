@@ -71,7 +71,7 @@ export function plan(box, { area, step, columns }, works) {
   // Up close: the work in front of a panel of the room's colour, with its description beside
   // it or under it. Every work in the room gets the same panel.
   const column = stacked ? wrap : Math.round(wrap * columns)
-  const most = stacked ? height * 0.52 : clamp(372, height - top - Math.max(150, height * 0.25), 760)
+  const most = Math.round(stacked ? height * 0.52 : clamp(372, height - top - Math.max(150, height * 0.25), 760))
   const sizes = works.map(({ w, h }) =>
     Math.min(
       (column - (stacked ? 48 : 96)) / w,

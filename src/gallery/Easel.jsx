@@ -25,7 +25,7 @@ export default function Easel({ height, link, children }) {
       <i className="easel-side" data-side="right" />
       <Work className="work" {...link}>
         <span className="easel-front">
-          <svg className="easel-frame" viewBox={`0 0 ${half * 2} ${height}`} style={{ '--half': half }}>
+          <svg className="easel-frame" viewBox={`0 0 ${half * 2} ${height + 2}`} style={{ '--half': half }}>
             <path d={`M${half - bar} ${height - 60}H${half + bar}`} strokeWidth="4" />
             {[-1, 1].map((s) => (
               <g key={s}>

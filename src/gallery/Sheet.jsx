@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Expand } from '../components/Icons.jsx'
 import { href } from '../router.js'
@@ -21,6 +21,9 @@ const under = {
 // What there is to say about the work on the easel.
 const Sheet = forwardRef(function Sheet({ page, piece, stacked, roomy, onStep, onFull }, ref) {
   const { title, alt, line, text, more, note, links } = piece
+  // The first one waits for the page to slide out. Moving on from it, there is no wait.
+  const [first, setFirst] = useState(piece)
+  if (first && first !== piece) setFirst(null)
   return (
     <motion.article
       ref={ref}
@@ -39,7 +42,7 @@ const Sheet = forwardRef(function Sheet({ page, piece, stacked, roomy, onStep, o
         <button type="button" className="icon-button quiet" onClick={() => onStep(-1)} aria-label="Previous"><ArrowLeft /></button>
         <button type="button" className="icon-button quiet" onClick={() => onStep(1)} aria-label="Next"><ArrowRight /></button>
       </div>
-      <div key={piece.id} className="sheet-body">
+      <div key={piece.id} className="sheet-body" data-next={!first}>
         {alt && <span className="sheet-alt" role="img" aria-label={alt} />}
         <h2 id="piece">{title}</h2>
         {line && <p className="sheet-line">{line}</p>}
