@@ -64,7 +64,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {shown !== 'resume' && <Backdrop page={shown} />}
+      {shown !== 'resume' && <Backdrop />}
       {shown !== 'resume' && shown !== 'cube' && <Nav route={route} />}
       <main key={shown} ref={main} tabIndex={-1} className={`page page-${shown}`} data-page={shown}>
         {shown === 'resume' ? <Resume zoom={zoom} onZoom={setZoom} /> : <View still={entered} from={left} />}

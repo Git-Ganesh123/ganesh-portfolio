@@ -7,7 +7,7 @@ import Nav from './Nav.jsx'
 export default function HomeCopy() {
   return (
     <div className="behind-layer">
-      <Backdrop page="home" />
+      <Backdrop />
       <Nav route="home" />
       <Hero still />
     </div>

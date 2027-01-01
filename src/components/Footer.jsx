@@ -5,8 +5,7 @@ import { ArrowRight } from './Icons.jsx'
 import Magnetic from './Magnetic.jsx'
 import Visits from './Visits.jsx'
 
-// The foot of the wall, where the floor begins. Each gallery leads into the next, and
-// the last one back to the cube.
+// The end of a page. Each gallery leads into the next, and the last one back to the cube.
 export default function Footer({ page }) {
   const next = pages[pages.findIndex((p) => p.key === page) + 1]
   return (

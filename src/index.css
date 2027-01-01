@@ -22,7 +22,7 @@
 
 :root {
   /* A white gallery and black ink, with one calm, solid colour for each room. */
-  --wall: #f1f0ed;
+  --wall: #f3f2ef;
   --sheet: #fff;
   --ink: #101114;
   --ink-soft: #4c4d53;
@@ -46,15 +46,12 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --gutter: clamp(20px, 4vw, 56px);
   --page-top: 88px;
-  /* Where the wall meets the floor in wall.webp, for a picture that covers the screen. */
-  --floor: max(21.6vh, 13.4vw);
 }
-@supports (height: 1dvh) { :root { --floor: max(21.6dvh, 13.4vw); } }
 
-[data-page='home'], [data-page='experience'], [data-page='contact'], [data-page='cube'] { --hue: #2b57d0; }
+[data-page='home'], [data-page='design'] { --hue: #bb5825; }
+[data-page='experience'], [data-page='contact'], [data-page='cube'] { --hue: #2b57d0; }
 [data-page='code'] { --hue: #0b7f80; }
 [data-page='art'] { --hue: #a02a46; }
-[data-page='design'] { --hue: #cd642b; }
 
 /* ── Base ───────────────────────────────────────────────── */
 
@@ -102,27 +99,31 @@ main:focus { outline: none; }
 /* ── The gallery ────────────────────────────────────────── */
 
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--wall); animation: fade-in 500ms ease-out both; }
-.backdrop img { width: 100%; height: 130%; max-width: none; object-fit: cover; object-position: 50% 0; }
-.backdrop:is([data-room='home'], [data-room='cube']) img { height: 100%; object-position: 50% 100%; }
+.backdrop img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
 /* The tooth of the plaster: a very fine grain. */
 .backdrop::after { content: ''; position: absolute; inset: 0; background: url('./assets/grain.png') 0 0 / 64px; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* Painted panels standing off the wall, in soft daylight from the upper left. --s scales how
    far off they stand. */
-.relief { --s: 1; --round: 2px; position: relative; pointer-events: none; }
-.relief i {
-  position: absolute; border-radius: var(--round); background: linear-gradient(150deg, #fff, #f6f5f3 55%, #ecebe8);
-  box-shadow:
-    inset 1px 1px 0 rgb(255 255 255 / 0.9), inset -1px -1px 0 rgb(38 32 22 / 0.06),
-    calc(1px * var(--s)) calc(2px * var(--s)) calc(3px * var(--s)) rgb(38 32 22 / 0.18),
-    calc(6px * var(--s)) calc(10px * var(--s)) calc(18px * var(--s)) rgb(38 32 22 / 0.1),
-    calc(22px * var(--s)) calc(36px * var(--s)) calc(60px * var(--s)) calc(-4px * var(--s)) rgb(38 32 22 / 0.18),
+.relief, .banner {
+  --s: 1;
+  --shade:
+    calc(1px * var(--s)) calc(2px * var(--s)) calc(3px * var(--s)) rgb(38 32 22 / 0.2),
+    calc(6px * var(--s)) calc(10px * var(--s)) calc(18px * var(--s)) rgb(38 32 22 / 0.12),
+    calc(22px * var(--s)) calc(36px * var(--s)) calc(60px * var(--s)) calc(-4px * var(--s)) rgb(38 32 22 / 0.19),
     calc(44px * var(--s)) calc(80px * var(--s)) calc(130px * var(--s)) calc(-10px * var(--s)) rgb(38 32 22 / 0.14);
 }
-.relief i[data-hue='true'] { background: linear-gradient(150deg, color-mix(in srgb, var(--hue) 90%, #fff), var(--hue) 45%, color-mix(in srgb, var(--hue) 90%, #000)); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.28), inset -1px -1px 0 rgb(0 0 0 / 0.14), calc(1px * var(--s)) calc(2px * var(--s)) calc(3px * var(--s)) rgb(38 32 22 / 0.22), calc(6px * var(--s)) calc(10px * var(--s)) calc(18px * var(--s)) rgb(38 32 22 / 0.14), calc(22px * var(--s)) calc(36px * var(--s)) calc(60px * var(--s)) calc(-4px * var(--s)) rgb(38 32 22 / 0.2), calc(44px * var(--s)) calc(80px * var(--s)) calc(130px * var(--s)) calc(-10px * var(--s)) rgb(38 32 22 / 0.14); }
+.relief { --round: 2px; position: relative; pointer-events: none; }
+.relief i {
+  position: absolute; border-radius: var(--round); background: linear-gradient(150deg, #fff, #f6f5f3 55%, #ecebe8);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.9), inset -1px -1px 0 rgb(38 32 22 / 0.06), var(--shade);
+}
+.relief i[data-hue='true'] {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--hue) 90%, #fff), var(--hue) 45%, color-mix(in srgb, var(--hue) 90%, #000));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.28), inset -1px -1px 0 rgb(0 0 0 / 0.14), var(--shade);
+}
 /* The shade of the cube on the panel behind it. */
-.relief[data-piece='cube'] i { background: radial-gradient(44cqh 42cqh at calc(50% + 7cqh) 58%, rgb(38 32 22 / 0.3), rgb(38 32 22 / 0.13) 50%, transparent), linear-gradient(150deg, #fff, #f6f5f3 55%, #ecebe8); }
 .relief[data-piece='art'] { --round: 50%; }
 .relief[data-piece='contact'] { --round: 999px 999px 2px 2px; }
 
@@ -138,13 +139,21 @@ main:focus { outline: none; }
     inset 0 -1px 0 rgb(255 255 255 / 0.55), 0 0 0 0.5px rgb(16 17 20 / 0.08), 0 1px 2px rgb(16 17 20 / 0.05),
     0 14px 36px -14px rgb(16 17 20 / 0.24);
 }
+/* Pointed at, a piece of glass turns whiter and lifts a little further off the wall. */
+@media (hover: hover) {
+  a.glass:hover, button.glass:not(:disabled):hover {
+    background-color: rgb(255 255 255 / 0.85);
+    box-shadow:
+      inset 0 1px 0 #fff, 0 0 0 0.5px rgb(16 17 20 / 0.12), 0 2px 4px rgb(16 17 20 / 0.07), 0 20px 40px -14px rgb(16 17 20 / 0.34);
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* Windows high contrast drops shadows, so there the scenery goes and every panel gets a real edge. */
 @media (forced-colors: active) {
   .backdrop, .relief { display: none; }
-  .glass, .footer { background: Canvas !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { background: Canvas !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass, .menu-cell, .tile, .button.primary, .easel-work { border: 1px solid; }
 }
 
@@ -165,7 +174,7 @@ main:focus { outline: none; }
 }
 .icon-button {
   position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; flex: none;
-  transition: scale 150ms ease-out, background-color 200ms ease-out;
+  transition: scale 150ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out;
 }
 @media (hover: hover) {
   .button.primary:hover { background-color: var(--blue-deep); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(16 17 20 / 0.28), 0 14px 28px -12px rgb(16 17 20 / 0.6); }
@@ -185,7 +194,7 @@ main:focus { outline: none; }
 }
 .topbar[data-scrolled='true']::before { opacity: 1; }
 .topbar :is(a, nav) { pointer-events: auto; }
-.brand { justify-self: start; display: inline-flex; align-items: center; gap: 11px; height: 48px; padding: 0 17px 0 12px; border-radius: 14px; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.03em; }
+.brand { justify-self: start; display: inline-flex; align-items: center; gap: 11px; height: 48px; padding: 0 17px 0 12px; border-radius: 14px; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.03em; transition: background-color 200ms ease-out, box-shadow 200ms ease-out; }
 .mark { fill: rgb(16 17 20 / 0.14); }
 .mark-2, .mark-4 { fill: var(--blue); }
 .mark-6 { fill: var(--ink); }
@@ -234,10 +243,6 @@ main:focus { outline: none; }
 .landing-help { max-width: 34rem; min-height: 3.1em; color: var(--ink-soft); font-size: var(--step-lead); font-variant-numeric: tabular-nums; }
 .landing-help strong { color: var(--ink); font-weight: 600; }
 .landing-stage { position: relative; width: 100%; min-height: 0; container-type: size; }
-/* The cube floats in front of a white panel and steps out of it, as Ganesh does next door. */
-.landing-stage .relief { --foot: calc(48px + clamp(20px, 4vh, 40px)); --s: 0.9; position: absolute; left: 50%; top: 16cqh; bottom: calc(var(--floor) + 30px - var(--foot)); width: min(150cqh, 74cqw); translate: -50% 0; animation: fade-in 700ms 200ms ease-out both; }
-/* Where there is little room at the sides, the panel stands up and the cube is wider than it. */
-@container (max-aspect-ratio: 7/5) { .landing-stage .relief { --s: 0.6; top: 7cqh; width: 54cqw; } }
 .landing canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .landing-gate .actions { grid-row: 4; justify-content: center; padding: 0 20px max(clamp(20px, 4vh, 40px), env(safe-area-inset-bottom)); }
 /* Side buttons for a full scramble. A mouse and keyboard have easier ways. */
@@ -355,31 +360,40 @@ main.page.page-resume { overflow-x: clip; }
 
 .page:not(.page-resume, .page-cube) { overflow-x: clip; }
 .page:not(.page-cube, .page-home) { padding-top: var(--page-top); }
-.room-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 6vw, 96px); min-height: min(480px, 56vh); padding: 40px 0 64px; }
+/* The title on a painted banner: the room's colour, white type, and white panels at the far end. */
+.banner {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; overflow: clip;
+  min-height: clamp(160px, 23vh, 212px); margin: 16px 0 clamp(44px, 7vh, 72px); padding: 24px clamp(24px, 3.4vw, 48px); border-radius: 3px; color: #fff;
+  background: linear-gradient(150deg, var(--hue), color-mix(in srgb, var(--hue) 88%, #000)); box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.24), inset -1px -1px 0 rgb(0 0 0 / 0.14), var(--shade);
+}
+.banner-title { display: grid; gap: 14px; }
+.banner h1 { font-size: clamp(2.5rem, 1.4rem + 3.7vw, 5rem); line-height: 0.98; margin-left: -0.03em; }
+.banner p { font-size: var(--step-lead); line-height: 1.45; text-wrap: balance; }
+.banner .relief { --s: 0.4; width: clamp(104px, 11vw, 148px); aspect-ratio: 1; }
 .room-title { display: grid; gap: clamp(18px, 2.4vh, 26px); }
 .room-title h1 { font-size: var(--step-page); line-height: 0.96; margin-left: -0.025em; }
 .room-title p { font-size: var(--step-lead); line-height: 1.5; color: var(--ink-soft); max-width: 27em; text-wrap: balance; }
-.room-head .relief { --s: 0.5; width: clamp(200px, 22vw, 320px); aspect-ratio: 1; margin-right: clamp(16px, 4vw, 56px); }
 .room-end { padding-top: 48px; }
 
 /* ── Home ───────────────────────────────────────────────── */
 
-.hero { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) var(--floor); height: 100dvh; min-height: 540px; padding-top: var(--page-top); transition: --hue 500ms ease-out; }
+.hero { --foot: clamp(20px, 4vh, 40px); position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; min-height: 540px; padding: var(--page-top) 0 var(--foot); transition: --hue 500ms ease-out; }
 .hero-copy { position: relative; z-index: 1; grid-area: 1 / 1; align-self: center; width: 62%; }
 .hero h1 { font-size: var(--step-hero); line-height: 0.93; margin-left: -0.03em; }
 .hero h1 em { font: italic 430 1.06em / 0.8 var(--serif); letter-spacing: -0.045em; white-space: nowrap; }
 .lead { margin-top: clamp(16px, 3.6vh, 34px); max-width: 31em; font-size: var(--step-lead); line-height: 1.5; letter-spacing: -0.008em; color: var(--ink-soft); }
 .now { margin-top: clamp(10px, 2vh, 18px); }
 
-/* Ganesh stands in front of a painted panel: wall, panel, person, glass. */
-.hero-portrait { --w: min(36.5%, 50vh); position: absolute; right: 0; top: calc(var(--page-top) + 24px); bottom: calc(var(--floor) + 26px); width: var(--w); container-type: size; }
+/* Ganesh stands in front of a painted panel: wall, panel, person, glass. Both end behind the
+   glass bar, a little above its foot, so its round corners cover theirs. */
+.hero-portrait { position: absolute; right: 0; bottom: calc(var(--foot) + 24px); width: min(36.5%, 50vh); aspect-ratio: 1 / 1.66; max-height: calc(100% - var(--page-top) - var(--foot) - 48px); container-type: size; }
 .hero-portrait .relief { position: absolute; inset: 0; }
-.person { position: absolute; left: 50%; bottom: calc(-26px - var(--floor)); width: min(110cqw, 88cqh); aspect-ratio: 1200 / 1784; translate: -50% 0; filter: drop-shadow(22px 16px 30px rgb(16 17 20 / 0.3)); }
-.person img { width: 100%; height: 100%; }
+.person { position: absolute; left: 50%; bottom: 0; width: min(98cqw, 82cqh); max-height: 92cqh; aspect-ratio: 1200 / 1784; translate: -50% 0; filter: drop-shadow(22px 14px 30px rgb(16 17 20 / 0.3)); }
+.person img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .hero-portrait[data-still='false'] .relief { animation: fade-in 600ms 100ms ease-out both; }
 .hero-portrait[data-still='false'] .person { animation: fade-in 500ms ease-out both; }
 
-.doors { z-index: 2; background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.74)); grid-row: 2; align-self: center; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; border-radius: 22px; }
+.doors { z-index: 2; background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.74)); grid-row: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; border-radius: 22px; }
 .tile { inset: 6px auto 6px 6px; width: calc((100% - 12px) / 5); border-radius: 16px; translate: calc(var(--at) * 100%) 0; transition: translate 400ms var(--ease), opacity 200ms ease-out, --hue 400ms ease-out; animation: fade-in 200ms ease-out both; }
 .tile[data-on='false'] { opacity: 0; }
 .tile::after { width: 28px; margin-left: -14px; }
@@ -456,20 +470,20 @@ main.page.page-resume { overflow-x: clip; }
 
 /* ── Contact ────────────────────────────────────────────── */
 
-.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(32px, 6vw, 96px); align-items: center; min-height: calc(100vh - var(--page-top)); padding-block: 24px 56px; }
+.contact { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); gap: 48px clamp(32px, 5vw, 80px); align-items: center; min-height: calc(100vh - var(--page-top)); padding-block: 16px 40px; }
 /* A doorway on the wall, with the ways to reach Ganesh on glass in front of it. */
-.reach { position: relative; padding-top: clamp(120px, 24vh, 220px); }
-.reach .relief { --s: 0.9; position: absolute; inset: 0 auto 0 50%; width: min(66%, 380px); translate: -50% 0; margin-bottom: -28px; }
-.reach ul { position: relative; display: grid; grid-auto-rows: minmax(64px, auto); padding: 6px; border-radius: 22px; }
+.reach { position: relative; padding-top: clamp(96px, 15vh, 150px); }
+.reach .relief { --s: 0.9; position: absolute; inset: 0 auto 0 50%; width: min(68%, 480px); translate: -50% 0; margin-bottom: -28px; }
+.reach ul { position: relative; display: grid; grid-auto-rows: minmax(clamp(72px, 10.6vh, 104px), auto); padding: 8px; border-radius: 26px; }
 .reach li { display: grid; }
-.reach .button { padding: 0 20px; border-radius: 16px; font-weight: 500; transition: color 200ms ease-out, scale 150ms ease-out; }
-.reach .button-label { width: 100%; gap: 16px; }
+.reach .button { padding: 0 clamp(18px, 2vw, 30px); border-radius: 18px; font-weight: 500; font-size: clamp(1.125rem, 1.72vw, 1.625rem); letter-spacing: -0.022em; transition: color 200ms ease-out, scale 150ms ease-out; }
+.reach .button-label { width: 100%; gap: clamp(16px, 1.6vw, 24px); }
 .reach .button-label svg { flex: none; }
 .reach .button-label > :last-child { margin-left: auto; opacity: 0.55; }
 .reach .button[data-lit='true'] { color: #fff; }
 .reach .button[data-lit='true'] .mark { fill: #fff; }
 .reach-cell {
-  position: absolute; inset: 6px 6px auto; height: calc((100% - 12px) / 5); border-radius: 16px; translate: 0 calc(var(--at) * 100%); transition: translate 400ms var(--ease);
+  position: absolute; inset: 8px 8px auto; height: calc((100% - 16px) / 5); border-radius: 18px; translate: 0 calc(var(--at) * 100%); transition: translate 400ms var(--ease);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.06)) var(--blue);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(16 17 20 / 0.24), 0 10px 22px -12px rgb(16 17 20 / 0.5);
 }
@@ -518,9 +532,8 @@ main.page.page-resume { overflow-x: clip; }
 
 /* ── Footer ─────────────────────────────────────────────── */
 
-/* The same line of shadow and the same floor as on the home page. */
-.footer { margin-top: clamp(72px, 12vh, 130px); background: linear-gradient(180deg, #aaa8a4 0, #cbc9c5 2px, #dfddd9 6px, #e6e5e1 40px, #ecebe8); }
-.footer > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; min-height: 176px; padding-block: 32px; }
+.footer { margin-top: clamp(64px, 11vh, 120px); }
+.footer > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding-block: 0 clamp(40px, 7vh, 72px); }
 .next { min-height: 64px; padding: 0; }
 .next .button-label { gap: 16px; }
 .next strong { font-weight: 500; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem); line-height: 1.05; letter-spacing: -0.05em; }
@@ -533,6 +546,7 @@ main.page.page-resume { overflow-x: clip; }
 
 @media (max-width: 1000px) {
   .menu > a { padding: 0 12px; }
+  .contact { grid-template-columns: minmax(0, 1fr); align-content: center; }
   .project.wide, .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .project.wide .wall-label, .case > .wall-label { margin-bottom: 0; }
   .case:nth-child(even) .easel { order: 0; }
@@ -556,12 +570,10 @@ main.page.page-resume { overflow-x: clip; }
 
 /* Upright screens stack the home page: the panel on top, and Ganesh stepping out of it. */
 @media (max-aspect-ratio: 1) {
-  .backdrop[data-room='home'] img { height: 130%; object-position: 50% 0; }
-  .hero { grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(20px, 3.4vh, 40px); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
-  .hero-portrait { --pop: clamp(28px, 6vh, 72px); grid-area: 1 / 1; position: relative; inset: auto; width: 100%; margin-top: calc(12px + var(--pop)); }
+  .hero { --foot: max(20px, env(safe-area-inset-bottom)); grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(20px, 3.4vh, 40px); }
+  .hero-portrait { --pop: clamp(28px, 6vh, 72px); grid-area: 1 / 1; position: relative; inset: auto; width: 100%; max-height: none; aspect-ratio: auto; margin-top: calc(12px + var(--pop)); }
   .hero-portrait .relief { --s: 0.7; }
-  .person { width: auto; height: calc(100cqh + var(--pop)); bottom: 0; aspect-ratio: 1200 / 1180; overflow: clip; overflow-clip-margin: 0; filter: none; }
-  .person img { height: auto; aspect-ratio: 1200 / 1784; }
+  .person { width: auto; height: calc(100cqh + var(--pop)); max-height: none; aspect-ratio: 1200 / 1180; filter: drop-shadow(12px 8px 18px rgb(16 17 20 / 0.28)); }
   .hero-copy { grid-row: 2; width: 100%; }
   .hero h1 { font-size: min(14.4vw, 7.4vh, 7rem); }
   .lead { margin-top: clamp(12px, 2vh, 24px); }
@@ -588,21 +600,22 @@ main.page.page-resume { overflow-x: clip; }
   .door:nth-child(4)::before { display: none; }
   .tile { display: none; }
 
-  .room-head { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 40px; min-height: 0; padding: 32px 0 56px; }
-  .room-head .relief { --s: 0.34; order: -1; justify-self: end; width: 124px; margin-right: 12px; }
-  .projects, .contact, .away { grid-template-columns: minmax(0, 1fr); }
+  .banner { min-height: 148px; gap: 16px; margin: 8px 0 40px; padding: 22px 20px; }
+  .banner .relief { --s: 0.3; width: 84px; }
+  .projects, .away { grid-template-columns: minmax(0, 1fr); }
   .projects { --stand: 0.95; }
   .project:last-child:nth-child(even) { width: 100%; }
   .away > :last-child { margin-bottom: 0; }
   .piece { flex-basis: 100%; }
 
   .contact { min-height: 0; padding-block: 32px 40px; }
-  .reach { padding-top: 112px; }
+  .reach { padding-top: 96px; }
+  .reach ul { grid-auto-rows: minmax(clamp(66px, 8.6vh, 84px), auto); }
   .reach .relief { --s: 0.6; width: 62%; }
   .reach .button { padding: 0 16px; }
   .facts > div { grid-template-columns: minmax(0, 1fr); }
 
-  .footer > .wrap { min-height: 132px; padding-block: 24px 96px; }
+  .footer > .wrap { padding-block: 0 104px; }
 
   .lightbox-panel { flex-direction: column; align-items: stretch; gap: 12px; }
   .lightbox-controls { margin-inline: -14px; }
