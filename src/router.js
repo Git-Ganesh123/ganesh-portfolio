@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react'
 // With no hash the plain resume page shows, and it leads on to the cube.
 const ROUTES = ['cube', 'home', 'experience', 'code', 'art', 'design', 'contact']
 
-const read = () => {
-  const key = window.location.hash.replace(/^#\/?/, '')
-  return ROUTES.includes(key) ? key : 'resume'
-}
+const parts = () => window.location.hash.replace(/^#\/?/, '').split('/')
+const read = () => (ROUTES.includes(parts()[0]) ? parts()[0] : 'resume')
+// One work in a room has its own address too, such as #/code/localheart.
+const readPiece = () => parts()[1] || null
 
 const subscribe = (fn) => {
   window.addEventListener('hashchange', fn)
@@ -16,7 +16,8 @@ const subscribe = (fn) => {
 }
 
 export const useRoute = () => useSyncExternalStore(subscribe, read)
-export const href = (key) => `#/${key}`
+export const usePiece = () => useSyncExternalStore(subscribe, readPiece)
+export const href = (key, piece) => (piece ? `#/${key}/${piece}` : `#/${key}`)
 
 // Solving the cube clears the frost from a page that is already the home page,
 // so that one change swaps in place instead of painting over it.

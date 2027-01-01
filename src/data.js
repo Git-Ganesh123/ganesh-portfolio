@@ -33,6 +33,8 @@ export const pages = [
   { key: 'contact', label: 'Contact', invite: 'Say hello' },
 ]
 
+// They stand in a circle in this order. LocalHeart is in the middle when the page opens, with
+// the next ones on its right and the last ones on its left.
 export const codeProjects = [
   {
     id: 'localheart',
@@ -75,21 +77,6 @@ export const codeProjects = [
     note: 'Private work project, shown with invented people.',
   },
   {
-    id: 'campus',
-    title: 'UniMelb Campus Sim',
-    line: 'Walk the campus before your first day.',
-    description:
-      'A 3D walking simulator of the Parkville and Southbank campuses, built from real map data: 7,350 buildings, moving trams, a campus directory and walking directions to your next class.',
-    image: campus,
-    alt: 'UniMelb Campus Sim start screen over a 3D view of Parkville',
-    size: [1280, 720],
-    date: '2026',
-    tags: ['Three.js', 'JavaScript', 'Python', 'OpenStreetMap'],
-    live: { href: 'https://git-ganesh123.github.io/UnimelbGuide/', label: 'Play it' },
-    github: `${GITHUB}/UnimelbGuide`,
-    visits: SIM_PATH,
-  },
-  {
     id: 'proptesting',
     title: 'Proptesting',
     line: 'A Claude skill that hunts for real bugs.',
@@ -100,20 +87,6 @@ export const codeProjects = [
     tags: ['Claude skill', 'Python', 'Hypothesis', 'fast-check'],
     live: { href: 'https://www.agensi.io/skills/intent-pbt', label: 'Get it on Agensi' },
     github: `${GITHUB}/proptesting`,
-  },
-  {
-    id: 'financehub',
-    title: 'Finance Hub',
-    line: 'All your investments in one number.',
-    description:
-      'A private desktop app that adds up your shares, ETFs, savings and term deposits, with live prices and graphs. There is no account to make, and your holdings stay encrypted on your own computer.',
-    image: financehub,
-    alt: 'Finance Hub showing a made-up portfolio: one total and a graph, beside shares, ETFs, savings and term deposits',
-    size: [1600, 1000],
-    date: '2026',
-    tags: ['Tauri', 'Rust', 'JavaScript'],
-    live: { href: 'https://git-ganesh123.github.io/PersonalFinanceHub/', label: 'Visit site' },
-    github: `${GITHUB}/PersonalFinanceHub`,
   },
   {
     id: 'pokeble',
@@ -154,6 +127,35 @@ export const codeProjects = [
     date: 'In progress',
     tags: ['JavaScript', 'HTML', 'CSS'],
     github: `${GITHUB}/RuTimer`,
+  },
+  {
+    id: 'financehub',
+    title: 'Finance Hub',
+    line: 'All your investments in one number.',
+    description:
+      'A private desktop app that adds up your shares, ETFs, savings and term deposits, with live prices and graphs. There is no account to make, and your holdings stay encrypted on your own computer.',
+    image: financehub,
+    alt: 'Finance Hub showing a made-up portfolio: one total and a graph, beside shares, ETFs, savings and term deposits',
+    size: [1600, 1000],
+    date: '2026',
+    tags: ['Tauri', 'Rust', 'JavaScript'],
+    live: { href: 'https://git-ganesh123.github.io/PersonalFinanceHub/', label: 'Visit site' },
+    github: `${GITHUB}/PersonalFinanceHub`,
+  },
+  {
+    id: 'campus',
+    title: 'UniMelb Campus Sim',
+    line: 'Walk the campus before your first day.',
+    description:
+      'A 3D walking simulator of the Parkville and Southbank campuses, built from real map data: 7,350 buildings, moving trams, a campus directory and walking directions to your next class.',
+    image: campus,
+    alt: 'UniMelb Campus Sim start screen over a 3D view of Parkville',
+    size: [1280, 720],
+    date: '2026',
+    tags: ['Three.js', 'JavaScript', 'Python', 'OpenStreetMap'],
+    live: { href: 'https://git-ganesh123.github.io/UnimelbGuide/', label: 'Play it' },
+    github: `${GITHUB}/UnimelbGuide`,
+    visits: SIM_PATH,
   },
 ]
 
