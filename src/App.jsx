@@ -60,19 +60,6 @@ export default function App() {
     main.current?.focus({ preventScroll: true })
   }, [shown])
 
-  // The light along the edge of a glass control sits nearest the pointer.
-  useEffect(() => {
-    const onMove = (e) => {
-      const glass = e.pointerType === 'mouse' && e.target.closest?.('.glass')
-      if (!glass) return
-      const r = glass.getBoundingClientRect()
-      glass.style.setProperty('--x', `${e.clientX - r.left}px`)
-      glass.style.setProperty('--y', `${e.clientY - r.top}px`)
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
-  }, [])
-
   const View = views[shown]
 
   return (

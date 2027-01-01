@@ -3,10 +3,9 @@ import { motion } from 'framer-motion'
 import { jobs, pages } from '../data.js'
 import { href } from '../router.js'
 import portrait from '../assets/img/portrait.webp'
-import edge from '../assets/img/portrait-edge.webp'
 import { isCurrent } from './JobLogo.jsx'
-import Light from './Light.jsx'
 import Magnetic from './Magnetic.jsx'
+import Relief from './Relief.jsx'
 
 const rise = {
   hidden: { opacity: 0, y: 12 },
@@ -17,7 +16,7 @@ const stagger = { shown: { transition: { staggerChildren: 0.1, delayChildren: 0.
 const doors = pages.filter((p) => p.invite)
 
 // The whole home page: one view, with a door to each gallery. Point at a door and the
-// light behind Ganesh turns to the colour of that room. `still` skips the entrance, for
+// panel behind Ganesh turns to the colour of that room. `still` skips the entrance, for
 // the copy that sits locked behind the cube.
 export default function Hero({ still = false }) {
   const current = jobs.filter((j) => isCurrent(j)).map((j) => j.company)
@@ -57,8 +56,8 @@ export default function Hero({ still = false }) {
         )}
       </div>
       <figure className="hero-portrait" data-still={still}>
-        <Light page="home" />
-        <div className="person" style={{ '--edge': `url(${edge})` }}>
+        <Relief page="home" />
+        <div className="person">
           <img src={portrait} alt="Ganesh in a dark blazer and white shirt" width="1200" height="1784" decoding="sync" />
         </div>
       </figure>

@@ -1,6 +1,6 @@
-import Light from '../components/Light.jsx'
+import Relief from '../components/Relief.jsx'
 
-// The title of a room, across from its light piece.
+// The title of a room, across from its piece on the wall.
 export default function RoomHead({ title, page, children }) {
   return (
     <header className="room-head">
@@ -8,7 +8,7 @@ export default function RoomHead({ title, page, children }) {
         <h1>{title}</h1>
         <p>{children}</p>
       </div>
-      <Light page={page} />
+      <Relief page={page} />
     </header>
   )
 }

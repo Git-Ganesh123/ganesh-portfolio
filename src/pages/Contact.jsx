@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowOut, CubeMark, GitHub, LinkedIn, Mail, Phone } from '../components/Icons.jsx'
-import Light from '../components/Light.jsx'
 import Magnetic from '../components/Magnetic.jsx'
+import Relief from '../components/Relief.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { EMAIL, GITHUB, LINKEDIN, PHONE, WCA } from '../data.js'
 import Easel from '../gallery/Easel.jsx'
@@ -28,7 +28,7 @@ export default function Contact() {
           <p>Got a project, a role or a question about something here? Email, call or find me online.</p>
         </header>
         <div className="reach">
-          <Light page="contact" />
+          <Relief page="contact" />
           <ul className="glass" onPointerLeave={() => setLit(MAIN)}>
             {links.map((l, i) => (
               <li key={l.label}>

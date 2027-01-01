@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import HomeCopy from '../components/HomeCopy.jsx'
-import Light from '../components/Light.jsx'
 import Magnetic from '../components/Magnetic.jsx'
+import Relief from '../components/Relief.jsx'
 import Rip from '../components/Rip.jsx'
 import { ArrowRight, Lock } from '../components/Icons.jsx'
 import { enterHome, href } from '../router.js'
@@ -137,7 +137,7 @@ export default function Landing({ from }) {
         </div>
 
         <div className="landing-stage">
-          <Light page="cube" />
+          <Relief page="cube" />
           <canvas key={String(reduced)} ref={canvas} role="img" aria-label={`An interactive Rubik’s cube, ${hard ? 'fully scrambled' : 'a few moves from solved'}`} />
         </div>
 

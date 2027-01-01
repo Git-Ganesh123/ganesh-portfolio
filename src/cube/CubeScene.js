@@ -68,25 +68,25 @@ const SQUARE = ['x', 'y', 'z'].reduce(
 )
 
 const FACES = [
-  { normal: [1, 0, 0], color: '#d80f2c' },
-  { normal: [-1, 0, 0], color: '#ff5f0f' },
-  { normal: [0, 1, 0], color: '#f4f5f7' },
-  { normal: [0, -1, 0], color: '#ffcb0f' },
-  { normal: [0, 0, 1], color: '#1a3dff' },
-  { normal: [0, 0, -1], color: '#00a05a' },
+  { normal: [1, 0, 0], color: '#c8102e' },
+  { normal: [-1, 0, 0], color: '#f25c05' },
+  { normal: [0, 1, 0], color: '#e6e3dd' },
+  { normal: [0, -1, 0], color: '#f8c60a' },
+  { normal: [0, 0, 1], color: '#1546c0' },
+  { normal: [0, 0, -1], color: '#078f4e' },
 ]
 
 // The gallery, as the cube's plastic reflects it: pale walls, a soft light overhead, a
-// window on the left, and the blue of the lit panel behind.
+// window on the left, and the white panel behind.
 const ROOM = [
   // colour, brightness, position, size
-  ['#dfe4ec', 0.55, [0, 0, 0], [24, 18, 24], BackSide],
+  ['#e9e6e0', 0.55, [0, 0, 0], [24, 18, 24], BackSide],
   ['#ffffff', 4, [0, 8.6, 3], [9, 0.1, 6]],
   ['#fff4e6', 6, [-11.6, 3, 6], [0.1, 8, 7]],
   ['#ffffff', 5, [11.6, 1, 6], [0.1, 10, 5]],
   ['#ffffff', 4.5, [-11.6, -6.5, 1], [0.1, 3.4, 9]],
   ['#ffffff', 3.5, [11.6, -6.5, 1], [0.1, 3, 7]],
-  ['#2f5dff', 6, [0, 0, -11.6], [16, 8, 0.1]],
+  ['#ffffff', 2, [0, 0, -11.6], [16, 8, 0.1]],
 ]
 
 // A tile: a square with round corners and a soft edge, built as rings from its foot up to
@@ -178,7 +178,7 @@ export class CubeScene {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = PCFSoftShadowMap
 
-    // Daylight from the upper left, as on the wall, and the blue panel catching the edges.
+    // Daylight from the upper left, as on the wall, and a little of it back off the panel.
     const key = new DirectionalLight('#fffaf2', 1.5)
     key.position.set(-4, 7, 7)
     key.castShadow = true
@@ -187,7 +187,7 @@ export class CubeScene {
     key.shadow.bias = -0.0012
     key.shadow.normalBias = 0.035
     Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 2, far: 20 })
-    const rim = new DirectionalLight('#3d6bff', 3.2)
+    const rim = new DirectionalLight('#fffdf8', 2.2)
     rim.position.set(5, 2.5, -6)
     this.scene.add(key, rim)
 
@@ -234,7 +234,7 @@ export class CubeScene {
     this.envTarget?.dispose()
     this.envTarget = pmrem.fromScene(room, 0.03)
     this.scene.environment = this.envTarget.texture
-    this.scene.environmentIntensity = 0.7
+    this.scene.environmentIntensity = 0.76
     room.traverse((o) => o.material?.dispose())
     box.dispose()
     pmrem.dispose()
@@ -308,9 +308,9 @@ export class CubeScene {
     c.width = c.height = 128
     const ctx = c.getContext('2d')
     const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-    g.addColorStop(0, 'rgba(10,16,48,0.42)')
-    g.addColorStop(0.45, 'rgba(10,16,48,0.15)')
-    g.addColorStop(1, 'rgba(10,16,48,0)')
+    g.addColorStop(0, 'rgba(38,32,22,0.4)')
+    g.addColorStop(0.45, 'rgba(38,32,22,0.14)')
+    g.addColorStop(1, 'rgba(38,32,22,0)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
     this.shadow = new Mesh(
