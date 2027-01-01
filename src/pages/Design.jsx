@@ -6,7 +6,7 @@ import RoomHead from '../gallery/RoomHead.jsx'
 export default function Design() {
   return (
     <div className="wrap">
-      <RoomHead title="Design work on the side">Product, brand and web work for real companies.</RoomHead>
+      <RoomHead page="design" title="Design work on the side">Product, brand and web work for real companies.</RoomHead>
       <div className="cases">
         {designProjects.map((p) => (
           <Reveal as="article" key={p.id} className="case" style={{ '--ratio': p.size[0] / p.size[1] }}>
@@ -16,14 +16,14 @@ export default function Design() {
             <div className="wall-label">
               <h2>{p.title}</h2>
               <p>{p.description}</p>
-              <p className="medium">
+              <p className="mono">
                 {p.fields}, {p.date}. Made with {p.tools.join(', ')}.
               </p>
             </div>
             {p.fixes && (
               <div className="fixes">
                 <h3>{p.fixesTitle}</h3>
-                <dl>
+                <dl className="facts">
                   {p.fixes.map(([problem, fix]) => (
                     <div key={problem}>
                       <dt>{problem}</dt>

@@ -85,7 +85,7 @@ export default function Lightbox({ items, index, setIndex, onClose, origin }) {
           <div className="lightbox-panel glass" onClick={(e) => e.stopPropagation()}>
             <div aria-live="polite">
               <h2>{item.title}</h2>
-              <p className="muted">
+              <p className="mono">
                 {item.medium}, {item.date}
               </p>
               <p>{item.description}</p>

@@ -1,25 +1,34 @@
 import {
-  AmbientLight,
+  BackSide,
+  BoxGeometry,
   CanvasTexture,
+  Color,
+  DataTexture,
+  DataUtils,
   DirectionalLight,
   Euler,
+  ExtrudeGeometry,
   Group,
+  HalfFloatType,
+  LinearFilter,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  NeutralToneMapping,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   Quaternion,
   Raycaster,
   Scene,
+  Shape,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { FACE_MOVES, fullScramble, invert, pushMove, scramble } from './moves.js'
 
 const QUARTER = Math.PI / 2
@@ -62,13 +71,57 @@ const SQUARE = ['x', 'y', 'z'].reduce(
 )
 
 const FACES = [
-  { normal: [1, 0, 0], color: '#EE3E46' },
-  { normal: [-1, 0, 0], color: '#FF8A3D' },
-  { normal: [0, 1, 0], color: '#FFFFFF' },
-  { normal: [0, -1, 0], color: '#FFC933' },
-  { normal: [0, 0, 1], color: '#1F6BFF' },
-  { normal: [0, 0, -1], color: '#1FB57A' },
+  { normal: [1, 0, 0], color: '#d80f2c' },
+  { normal: [-1, 0, 0], color: '#ff5f0f' },
+  { normal: [0, 1, 0], color: '#f4f5f7' },
+  { normal: [0, -1, 0], color: '#ffcb0f' },
+  { normal: [0, 0, 1], color: '#1a3dff' },
+  { normal: [0, 0, -1], color: '#00a05a' },
 ]
+
+// The gallery, as the cube's plastic reflects it: pale walls, a soft light overhead, a
+// window on the left, and the blue of the lit panel behind.
+const ROOM = [
+  // colour, brightness, position, size
+  ['#dfe4ec', 0.55, [0, 0, 0], [24, 18, 24], BackSide],
+  ['#ffffff', 4, [0, 8.6, 3], [9, 0.1, 6]],
+  ['#fff4e6', 6, [-11.6, 3, 6], [0.1, 8, 7]],
+  ['#ffffff', 5, [11.6, 1, 6], [0.1, 10, 5]],
+  ['#ffffff', 4.5, [-11.6, -6.5, 1], [0.1, 3.4, 9]],
+  ['#ffffff', 3.5, [11.6, -6.5, 1], [0.1, 3, 7]],
+  ['#2f5dff', 6, [0, 0, -11.6], [16, 8, 0.1]],
+]
+
+// A tile: a square with round corners, and a soft edge all the way round.
+function tileShape(size, radius) {
+  const r = size / 2
+  const shape = new Shape()
+  shape.moveTo(-r + radius, -r)
+  shape.lineTo(r - radius, -r).quadraticCurveTo(r, -r, r, -r + radius)
+  shape.lineTo(r, r - radius).quadraticCurveTo(r, r, r - radius, r)
+  shape.lineTo(-r + radius, r).quadraticCurveTo(-r, r, -r, r - radius)
+  shape.lineTo(-r, -r + radius).quadraticCurveTo(-r, -r, -r + radius, -r)
+  return shape
+}
+
+// Each tile swells a little toward its middle, so light rolls across it instead of
+// filling it flat. Half floats, because eight bits would show as steps.
+const TILE = 0.884
+function swelling(amount, n = 32) {
+  const data = new Uint16Array(n * n * 4)
+  for (let i = 0; i < n * n; i++) {
+    const x = (((i % n) + 0.5) / n * 2 - 1) * amount
+    const y = ((Math.floor(i / n) + 0.5) / n * 2 - 1) * amount
+    const normal = [x, y, Math.sqrt(1 - x * x - y * y), 1]
+    data.set(normal.map((v) => DataUtils.toHalfFloat(v * 0.5 + 0.5)), i * 4)
+  }
+  const map = new DataTexture(data, n, n, undefined, HalfFloatType)
+  map.minFilter = map.magFilter = LinearFilter
+  map.repeat.setScalar(1 / TILE)
+  map.offset.setScalar(0.5)
+  map.needsUpdate = true
+  return map
+}
 
 const easeOut = (t) => 1 - Math.pow(1 - t, 3)
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -108,9 +161,23 @@ export class CubeScene {
 
     this.buildReflections()
 
-    const key = new DirectionalLight('#ffffff', 1.55)
-    key.position.set(3, 6, 6)
-    this.scene.add(key, new AmbientLight('#e6efff', 1.15))
+    this.renderer.toneMapping = NeutralToneMapping
+    this.renderer.toneMappingExposure = 1.05
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = PCFSoftShadowMap
+
+    // Daylight from the upper left, as on the wall, and the blue panel catching the edges.
+    const key = new DirectionalLight('#fffaf2', 1.5)
+    key.position.set(-4, 7, 7)
+    key.castShadow = true
+    key.shadow.mapSize.set(1024, 1024)
+    key.shadow.radius = 5
+    key.shadow.bias = -0.0012
+    key.shadow.normalBias = 0.035
+    Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 2, far: 20 })
+    const rim = new DirectionalLight('#3d6bff', 3.2)
+    rim.position.set(5, 2.5, -6)
+    this.scene.add(key, rim)
 
     this.root = new Group()
     this.scene.add(this.root)
@@ -144,12 +211,20 @@ export class CubeScene {
 
   buildReflections() {
     const pmrem = new PMREMGenerator(this.renderer)
-    const room = new RoomEnvironment()
+    const room = new Scene()
+    const box = new BoxGeometry()
+    for (const [color, brightness, position, size, side] of ROOM) {
+      const part = new Mesh(box, new MeshBasicMaterial({ color: new Color(color).multiplyScalar(brightness), side }))
+      part.position.set(...position)
+      part.scale.set(...size)
+      room.add(part)
+    }
     this.envTarget?.dispose()
-    this.envTarget = pmrem.fromScene(room, 0.04)
+    this.envTarget = pmrem.fromScene(room, 0.03)
     this.scene.environment = this.envTarget.texture
-    this.scene.environmentIntensity = 0.42
-    room.dispose()
+    this.scene.environmentIntensity = 0.7
+    room.traverse((o) => o.material?.dispose())
+    box.dispose()
     pmrem.dispose()
   }
 
@@ -167,22 +242,27 @@ export class CubeScene {
 
   buildCube() {
     const body = new MeshPhysicalMaterial({
-      color: '#0d1d3a',
-      roughness: 0.32,
-      clearcoat: 0.6,
-      clearcoatRoughness: 0.3,
+      color: '#0b0c10',
+      roughness: 0.42,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.25,
     })
-    const bodyGeometry = new RoundedBoxGeometry(0.985, 0.985, 0.985, 4, 0.11)
-    const tileGeometry = new RoundedBoxGeometry(0.85, 0.85, 0.05, 4, 0.024)
+    const bodyGeometry = new RoundedBoxGeometry(0.985, 0.985, 0.985, 4, 0.12)
+    const bevel = { depth: 0.02, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 4, curveSegments: 8 }
+    const tileGeometry = new ExtrudeGeometry(tileShape(0.84, 0.13), bevel)
+    tileGeometry.translate(0, 0, -0.022)
+    const normalMap = swelling(0.13)
     const tileMaterials = FACES.map(
       ({ color }) =>
         new MeshPhysicalMaterial({
           color,
-          // Barely glossy: a glare on the side facing you would hide its colours.
-          roughness: 0.62,
-          specularIntensity: 0.5,
-          clearcoat: 0.18,
-          clearcoatRoughness: 0.35,
+          // Satin plastic under a clear coat: soft shading, and a sheen at the edges
+          // rather than a glare that hides the colours.
+          roughness: 0.48,
+          clearcoat: 0.75,
+          clearcoatRoughness: 0.16,
+          normalMap,
+          clearcoatNormalMap: normalMap,
         }),
     )
     this.cubies = []
@@ -204,6 +284,9 @@ export class CubeScene {
             cubie.add(tile)
             this.tiles.push({ cubie, face, normal: n })
           })
+          cubie.traverse((o) => {
+            o.castShadow = o.receiveShadow = true
+          })
           this.root.add(cubie)
           this.cubies.push(cubie)
         }
@@ -214,13 +297,13 @@ export class CubeScene {
     c.width = c.height = 128
     const ctx = c.getContext('2d')
     const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-    g.addColorStop(0, 'rgba(20,60,140,0.42)')
-    g.addColorStop(0.45, 'rgba(20,60,140,0.16)')
-    g.addColorStop(1, 'rgba(20,60,140,0)')
+    g.addColorStop(0, 'rgba(10,16,48,0.42)')
+    g.addColorStop(0.45, 'rgba(10,16,48,0.15)')
+    g.addColorStop(1, 'rgba(10,16,48,0)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
     this.shadow = new Mesh(
-      new PlaneGeometry(5, 5),
+      new PlaneGeometry(4.6, 4.6),
       new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false }),
     )
     this.shadow.rotation.x = -Math.PI / 2
@@ -806,6 +889,7 @@ export class CubeScene {
     this.scene.traverse((o) => {
       o.geometry?.dispose()
       o.material?.map?.dispose()
+      o.material?.normalMap?.dispose()
       o.material?.dispose()
     })
     this.envTarget.dispose()

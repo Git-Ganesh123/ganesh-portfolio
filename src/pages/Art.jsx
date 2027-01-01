@@ -16,7 +16,7 @@ export default function Art() {
 
   return (
     <div className="wrap">
-      <RoomHead title="Art">Mostly pencil and charcoal, sometimes paint. Pick a piece to see it up close.</RoomHead>
+      <RoomHead page="art" title="Art">Mostly pencil and charcoal, sometimes paint. Pick a piece to see it up close.</RoomHead>
       <div className="gallery">
         {artProjects.map((p, i) => (
           <Reveal as="figure" key={p.id} className="piece" id={`piece-${p.id}`} style={{ '--ratio': p.size[0] / p.size[1] }}>
@@ -34,7 +34,7 @@ export default function Art() {
             </Easel>
             <figcaption>
               <strong>{p.title}</strong>
-              <span className="muted">
+              <span className="mono">
                 {p.medium}, {p.date}
               </span>
             </figcaption>

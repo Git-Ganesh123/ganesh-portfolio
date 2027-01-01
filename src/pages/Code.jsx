@@ -32,15 +32,15 @@ function Project({ project: p, order }) {
         <h2>{p.title}</h2>
         <p className="project-line">{p.line}</p>
         <p className="muted">{p.description}</p>
-        <p className="medium">
+        <p className="mono">
           {p.tags.join(', ')}. {p.date}.
           {p.visits && <> <Visits path={p.visits} /></>}
         </p>
-        {p.note && <p className="medium">{p.note}</p>}
+        {p.note && <p className="mono">{p.note}</p>}
         {href && (
           <div className="actions">
             {p.live && (
-              <Magnetic href={p.live.href} target="_blank" rel="noreferrer" className="primary small">
+              <Magnetic href={p.live.href} target="_blank" rel="noreferrer" className={wide ? 'primary small' : 'glass small'}>
                 {p.live.label} <ArrowOut />
               </Magnetic>
             )}
@@ -57,7 +57,7 @@ function Project({ project: p, order }) {
 export default function Code() {
   return (
     <div className="wrap">
-      <RoomHead title="Code">Apps, games and tools I’ve designed and built.</RoomHead>
+      <RoomHead page="code" title="Code">Apps, games and tools I’ve designed and built.</RoomHead>
       <div className="projects">
         {codeProjects.map((p, i) => (
           <Project key={p.id} project={p} order={i} />

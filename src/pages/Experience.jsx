@@ -20,16 +20,18 @@ function Board({ children }) {
 export default function Experience() {
   return (
     <div className="wrap">
-      <RoomHead title="Experience">Where I’ve worked, what I study and what I use.</RoomHead>
+      <RoomHead page="experience" title="Experience">Where I’ve worked, what I study and what I use.</RoomHead>
 
       <section className="rail" aria-label="Work, education and skills">
         {jobs.map((job) => (
           <Board key={job.id}>
-            <JobLogo job={job} />
-            <h2>{job.company}</h2>
+            <div className="board-head">
+              <h2>{job.company}</h2>
+              <JobLogo job={job} />
+            </div>
             <p className="board-role">{job.role}</p>
-            <p>{job.description}</p>
-            <p className="board-date">
+            <p className="board-text">{job.description}</p>
+            <p className="board-date mono">
               {month(job.from)} – {month(job.to)}
               {isCurrent(job) && <strong>Now</strong>}
               {job.note && <span>{job.note}</span>}
@@ -37,19 +39,19 @@ export default function Experience() {
           </Board>
         ))}
         <Board>
-          <h2>Education</h2>
+          <h2 className="board-head">Education</h2>
           <ul className="entries">
             {education.map((e) => (
               <li key={e.school}>
                 <h3>{e.school}</h3>
+                <p className="mono">{e.date}</p>
                 <p>{e.description}</p>
-                <p>{e.date}</p>
               </li>
             ))}
           </ul>
         </Board>
         <Board>
-          <h2>Skills</h2>
+          <h2 className="board-head">Skills</h2>
           <ul className="entries">
             {Object.entries(skills).map(([name, items]) => (
               <li key={name}>
