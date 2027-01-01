@@ -3,58 +3,48 @@ import { createPortal } from 'react-dom'
 import { animate, AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Close } from './Icons.jsx'
 
-export default function Lightbox({ items, index, setIndex, onClose, origin }) {
-  const open = index !== null
-  const item = open ? items[index] : null
+// A work at the full size of the screen. `from` finds where it hangs, which it grows out of.
+export default function Lightbox({ piece, onStep, onClose, from }) {
+  const open = Boolean(piece)
   const closeButton = useRef(null)
   const picture = useRef(null)
   const reduced = useReducedMotion()
+  const origin = useRef(from)
+  origin.current = from
 
-  // The picture grows out of the piece that was picked. Measured by hand rather
-  // than with layoutId, so it can be closed or stepped at any point on the way.
+  // Measured by hand rather than with layoutId, so it can be closed or stepped at any
+  // point on the way.
   useLayoutEffect(() => {
-    const from = origin.current?.querySelector('button img')?.getBoundingClientRect()
-    if (!open || reduced || !from) return
+    const was = origin.current()?.getBoundingClientRect()
+    if (!open || reduced || !was) return
     const to = picture.current.getBoundingClientRect()
-    const x = from.left + from.width / 2 - (to.left + to.width / 2)
-    const y = from.top + from.height / 2 - (to.top + to.height / 2)
+    const x = was.left + was.width / 2 - (to.left + to.width / 2)
+    const y = was.top + was.height / 2 - (to.top + to.height / 2)
     const growing = animate(
       picture.current,
-      { x: [x, 0], y: [y, 0], scale: [from.width / to.width, 1] },
-      { type: 'spring', duration: 0.45, bounce: 0 },
+      { x: [x, 0], y: [y, 0], scale: [was.height / to.height, 1] },
+      { type: 'spring', duration: 0.5, bounce: 0 },
     )
     return () => growing.stop()
-  }, [open, origin, reduced])
+  }, [open, reduced])
 
   useEffect(() => {
     if (!open) return
     const root = document.getElementById('root')
+    const before = document.activeElement
     root.inert = true
     document.documentElement.classList.add('locked')
     closeButton.current?.focus({ preventScroll: true })
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
     return () => {
       root.inert = false
       document.documentElement.classList.remove('locked')
-    }
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
-    const step = (n) => setIndex((i) => (i + n + items.length) % items.length)
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowLeft') step(-1)
-      if (e.key === 'ArrowRight') step(1)
-    }
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('hashchange', onClose)
-    return () => {
+      before?.focus({ preventScroll: true })
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('hashchange', onClose)
     }
-  }, [open, items.length, onClose, setIndex])
-
-  const step = (n) => setIndex((index + n + items.length) % items.length)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   return createPortal(
     <AnimatePresence>
@@ -65,7 +55,7 @@ export default function Lightbox({ items, index, setIndex, onClose, origin }) {
           data-page="art"
           role="dialog"
           aria-modal="true"
-          aria-label={item.title}
+          aria-label={piece.title}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -75,27 +65,26 @@ export default function Lightbox({ items, index, setIndex, onClose, origin }) {
           <div className="lightbox-stage">
             <img
               ref={picture}
-              src={item.image}
-              alt={item.title}
-              width={item.size[0]}
-              height={item.size[1]}
-              style={{ aspectRatio: `${item.size[0]} / ${item.size[1]}`, '--ratio': item.size[0] / item.size[1] }}
+              src={piece.image}
+              alt={piece.title}
+              width={piece.size[0]}
+              height={piece.size[1]}
+              style={{ aspectRatio: `${piece.size[0]} / ${piece.size[1]}`, '--ratio': piece.size[0] / piece.size[1] }}
               onClick={(e) => e.stopPropagation()}
             />
           </div>
           <div className="lightbox-panel glass" onClick={(e) => e.stopPropagation()}>
             <div aria-live="polite">
-              <h2>{item.title}</h2>
+              <h2>{piece.title}</h2>
               <p className="mono">
-                {item.medium}, {item.date}
+                {piece.medium}, {piece.date}
               </p>
-              <p>{item.description}</p>
             </div>
             <div className="lightbox-controls">
-              <button type="button" className="icon-button" onClick={() => step(-1)} aria-label="Previous piece">
+              <button type="button" className="icon-button" onClick={() => onStep(-1)} aria-label="Previous piece">
                 <ArrowLeft />
               </button>
-              <button type="button" className="icon-button" onClick={() => step(1)} aria-label="Next piece">
+              <button type="button" className="icon-button" onClick={() => onStep(1)} aria-label="Next piece">
                 <ArrowRight />
               </button>
               <button ref={closeButton} type="button" className="icon-button" onClick={onClose} aria-label="Close">

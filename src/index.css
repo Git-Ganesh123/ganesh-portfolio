@@ -106,7 +106,7 @@ main:focus { outline: none; }
 
 /* Painted panels standing off the wall, in soft daylight from the upper left. --s scales how
    far off they stand. */
-.relief, .banner {
+.relief, .banner, .paint {
   --s: 1;
   --shade:
     calc(1px * var(--s)) calc(2px * var(--s)) calc(3px * var(--s)) rgb(38 32 22 / 0.2),
@@ -123,7 +123,6 @@ main:focus { outline: none; }
   background: linear-gradient(150deg, color-mix(in srgb, var(--hue) 90%, #fff), var(--hue) 45%, color-mix(in srgb, var(--hue) 90%, #000));
   box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.28), inset -1px -1px 0 rgb(0 0 0 / 0.14), var(--shade);
 }
-/* The shade of the cube on the panel behind it. */
 .relief[data-piece='art'] { --round: 50%; }
 .relief[data-piece='contact'] { --round: 999px 999px 2px 2px; }
 
@@ -154,7 +153,7 @@ main:focus { outline: none; }
 @media (forced-colors: active) {
   .backdrop, .relief { display: none; }
   .glass { background: Canvas !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass, .menu-cell, .tile, .button.primary, .easel-work { border: 1px solid; }
+  .glass, .menu-cell, .tile, .button.primary, .easel-face, .sheet, .banner { border: 1px solid; }
 }
 
 /* ── Buttons ────────────────────────────────────────────── */
@@ -366,6 +365,7 @@ main.page.page-resume { overflow-x: clip; }
 .banner-title { display: grid; gap: 8px; }
 .banner h1 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 4rem); line-height: 1; margin-left: -0.03em; }
 .banner p { font-size: var(--step-lead); line-height: 1.4; text-wrap: balance; }
+.banner, .paint { --s: 0.55; }
 .banner .relief { --s: 0.4; width: clamp(84px, 8vw, 112px); aspect-ratio: 1; }
 .room-title { display: grid; gap: clamp(18px, 2.4vh, 26px); }
 .room-title h1 { font-size: var(--step-page); line-height: 0.96; margin-left: -0.025em; }
@@ -405,16 +405,19 @@ main.page.page-resume { overflow-x: clip; }
 
 /* ── The room of easels ─────────────────────────────────── */
 
-/* A curved gallery with real depth. Room.jsx works out where everything stands, and the
-   browser moves the camera: each move is a transition, so it can turn round part-way. */
+/* A curved gallery with real depth. plan.js works out where everything stands, and the
+   browser moves the camera: each move is a transition, so it can turn round part-way.
+   From back to front: the wall with its banner, the description, then the easels. */
 .room { --move: 1000ms cubic-bezier(0.62, 0, 0.12, 1); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); touch-action: pan-y; }
 .room > * { grid-area: 1 / 1; min-width: 0; }
-.room-view { position: sticky; top: var(--page-top); align-self: start; height: var(--stage, 70vh); min-height: 520px; }
-.scene { position: absolute; inset: 0; pointer-events: none; }
+.room-wall { position: relative; }
+.room-view { position: relative; z-index: 2; height: var(--stage); pointer-events: none; }
+.detail { position: relative; z-index: 1; align-self: start; padding-top: var(--top); perspective: 2400px; pointer-events: none; }
+
+.scene { position: absolute; inset: 0; animation: fade-in 500ms ease-out both; }
 .eye { position: absolute; left: 50%; }
 .eye, .drift, .world, .stand, .work { transform-style: preserve-3d; }
 /* Walking in, and then a slight shift as the pointer moves, as if leaning to look round. */
-.scene { animation: fade-in 500ms ease-out both; }
 .drift { transform: rotateX(calc(var(--lean-y, 0) * 0.9deg)) rotateY(calc(var(--lean-x, 0) * -1.5deg)); transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1); animation: walk-in 1200ms cubic-bezier(0.2, 0, 0, 1) backwards; }
 @keyframes walk-in { from { transform: translateZ(-420px) rotateY(10deg); } }
 .world, .stand { transition: transform var(--move); }
@@ -424,7 +427,11 @@ main.page.page-resume { overflow-x: clip; }
 .stand[data-shown='false'] { --show: 0; }
 
 /* Nothing that holds depth may fade as a whole, or it goes flat. So each part fades on its own. */
-.work { --fine: 1; --step: 0px; position: absolute; display: block; zoom: var(--fine); scale: calc(1 / var(--fine)) calc(1 / var(--fine)) calc(1 / var(--fine)); transform-origin: 50% calc(100% + 140px); transform: translateZ(var(--step)); pointer-events: auto; -webkit-user-drag: none; transition: transform 450ms var(--ease); }
+.work {
+  --fine: 1; --step: 0px; position: absolute; display: block; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); left: calc(var(--w) * -0.5px); top: calc(var(--h) * -1px - 140px);
+  zoom: var(--fine); scale: calc(1 / var(--fine)) calc(1 / var(--fine)) calc(1 / var(--fine)); transform-origin: 50% calc(100% + 140px); transform: translateZ(var(--step));
+  pointer-events: auto; -webkit-user-drag: none; transition: transform 450ms var(--ease);
+}
 .work > * { position: absolute; opacity: var(--show); transition: opacity 400ms ease-out; }
 .stand[data-shown='false'] .work, .room[data-open='true'] .work:not([data-zoom='true']) { pointer-events: none; }
 .work[data-zoom='true'] { cursor: zoom-in; }
@@ -434,7 +441,7 @@ main.page.page-resume { overflow-x: clip; }
 /* The work is a canvas with a thickness, and turned away from the light it is a little darker. */
 .easel-face { inset: 0; overflow: hidden; background: #fff; }
 .easel-face > img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.easel-face::after { content: ''; position: absolute; inset: 0; background: rgb(38 32 22 / calc(0.025 - 0.025 * var(--side))); box-shadow: inset 0 0 0 0.5px rgb(16 17 20 / 0.16); }
+.easel-face::after { content: ''; position: absolute; inset: 0; background: rgb(38 32 22 / calc(0.025 - 0.025 * var(--side, 0))); box-shadow: inset 0 0 0 0.5px rgb(16 17 20 / 0.16); }
 .easel-side { inset-block: 0; width: 10px; background: #dbd8d1; }
 .easel-side[data-side='left'] { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); background: #c9c5bc; }
 .easel-side[data-side='right'] { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
@@ -444,63 +451,77 @@ main.page.page-resume { overflow-x: clip; }
 .easel-gleam { stroke: rgb(255 255 255 / 0.26); }
 .easel-back { left: calc(50% - 4px); width: 8px; transform-origin: 50% 0; transform: translateZ(-15px) rotateX(var(--lean)); background: linear-gradient(90deg, #494b50, #232428 40%); pointer-events: none; }
 .easel-shade { left: calc(50% - 330px); top: calc(100% + 140px - 430px); max-width: none; transform-origin: 330px 430px; transform: translateZ(-12px) rotateX(90deg); pointer-events: none; }
-/* Names stand on the floor in front of their easels, and always face the visitor. */
-.work-name { left: 50%; top: calc(100% + 140px); width: 240px; margin-left: -120px; text-align: center; font-weight: 550; font-size: 1.1875rem; line-height: 1.2; letter-spacing: -0.02em; transform: translateZ(64px) rotateY(var(--turn)) translateY(10px); transition: opacity 250ms ease-out, transform var(--move); }
-.room[data-open='true'] .work-name { opacity: 0; }
+/* Names stay under the feet of their easels. They face the visitor and stay one size. */
+.work-name { left: 50%; top: calc(100% + 140px); width: 240px; margin-left: -120px; text-align: center; font-weight: 550; font-size: clamp(1.0625rem, 0.8rem + 0.3vw, 1.25rem); line-height: 1.25; letter-spacing: -0.018em; transform-origin: 50% 0; transition: opacity 300ms ease-out 480ms, transform var(--move); }
+.room[data-held='true'] .work-name { transition-delay: 0ms; }
+/* With one easel in view, only that one has its name out. */
+.stand[data-named='false'] .work-name { opacity: 0; transition: opacity 150ms ease-out, transform var(--move); }
+.room[data-open='true'] .work-name { opacity: 0; transition: opacity 120ms ease-out, transform var(--move); }
 
 /* The paint of the banner. When a work is picked it rolls down to hang behind the easel. */
 .paint { position: absolute; inset: var(--top) 0 auto; height: var(--panel); }
-.paint::before { content: ''; position: absolute; inset: 0; border-radius: 3px; --s: 1; box-shadow: var(--shade); opacity: 0; transition: opacity 300ms ease-out; }
-.room[data-open='true'] .paint::before { opacity: 1; transition: opacity 600ms ease-out 450ms; }
+.paint::before { content: ''; position: absolute; inset: 0; border-radius: 3px; box-shadow: var(--shade); opacity: 0; transition: opacity 120ms ease-out; }
+.room[data-open='true'] .paint::before { opacity: 1; transition: opacity 500ms ease-out 780ms; }
 .paint i { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(150deg, var(--hue), color-mix(in srgb, var(--hue) 88%, #000)); transform-origin: 50% 0; transform: scaleY(var(--roll)); transition: transform var(--move); }
 .room[data-open='true'] .paint i { transform: none; }
 
 /* A glass bar to turn the room, with a cell for every easel. */
-.turner { position: absolute; left: 50%; bottom: clamp(16px, 3vh, 28px); translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 16px; }
+.turner { position: absolute; left: 50%; bottom: clamp(16px, 3vh, 28px); translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 16px; pointer-events: auto; animation: fade-in 300ms 600ms ease-out backwards; }
 .turner .icon-button { width: 44px; height: 44px; border-radius: 12px; }
 .cells { position: relative; display: flex; }
 .cells i { width: 18px; height: 44px; display: grid; place-items: center; cursor: pointer; }
 .cells i::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: rgb(16 17 20 / 0.2); }
 .cells::after { content: ''; position: absolute; left: 3px; top: 16px; width: 12px; height: 12px; border-radius: 3px; background: var(--hue); translate: calc(var(--at) * 18px) 0; transition: translate 400ms var(--ease); }
 
-/* Up close, the description is the other half of the panel, and swings open like a page. */
-.detail { position: relative; z-index: 1; align-self: start; padding-top: var(--top); perspective: 2400px; pointer-events: none; }
+/* Up close, the description is the other half of the painted panel. */
 .sheet {
   display: flex; flex-direction: column; margin-left: var(--column); height: var(--panel); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; pointer-events: auto;
-  background: linear-gradient(150deg, #fff, #f8f7f5); border-radius: 0 3px 3px 0; transform-origin: 0 50%; animation: open-page 800ms 260ms cubic-bezier(0.3, 0, 0.1, 1) both;
+  background: linear-gradient(150deg, #fff, #f8f7f5); border-radius: 0 3px 3px 0; transform-origin: 0 50%;
 }
-@keyframes open-page { 0% { opacity: 0; transform: rotateY(-78deg); } 25% { opacity: 1; } }
 .sheet:focus { outline: none; }
-.sheet-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 6px; padding: 14px 14px 14px clamp(22px, 2.6vw, 34px); background: linear-gradient(#fff 70%, rgb(255 255 255 / 0)); }
-.sheet-bar > a { margin: 0 auto 0 -12px; }
+.sheet-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 6px; padding: 14px 14px 14px clamp(24px, 3vw, 46px); background: linear-gradient(#fff 70%, rgb(255 255 255 / 0)); }
+.sheet-bar > a { margin: 0 auto 0 -17px; }
 .quiet { border-radius: 12px; }
 .sheet-bar .icon-button { width: 44px; height: 44px; }
 @media (hover: hover) { .quiet:hover { background-color: rgb(16 17 20 / 0.06); } }
-.sheet-body { flex: 1; display: flex; flex-direction: column; gap: clamp(14px, 2vh, 20px); padding: clamp(10px, 2vh, 24px) clamp(24px, 3vw, 46px) clamp(24px, 4vh, 40px); animation: fade-in 400ms ease-out both; }
+.sheet-body { flex: 1; display: flex; flex-direction: column; gap: clamp(12px, 1.9vh, 20px); padding: clamp(6px, 1.6vh, 20px) clamp(24px, 3vw, 46px) clamp(22px, 3.4vh, 36px); animation: fade-in 400ms 260ms ease-out backwards; }
 .sheet h2 { font-size: clamp(2.25rem, 1.3rem + 2.5vw, 3.75rem); line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; margin-left: -0.03em; }
-.sheet-line { font: italic 430 clamp(1.375rem, 1.1rem + 0.95vw, 1.8125rem) / 1.22 var(--serif); letter-spacing: -0.022em; }
-.sheet-text { font-size: clamp(1.125rem, 0.86rem + 0.66vw, 1.4375rem); line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-soft); max-width: 60ch; }
+.sheet-line { font: italic 430 clamp(1.375rem, 1.1rem + 0.95vw, 1.8125rem) / 1.22 var(--serif); letter-spacing: -0.022em; text-wrap: balance; }
+.sheet-text { font-size: clamp(1.125rem, 0.72rem + 0.72vw, 1.5625rem); line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-soft); max-width: 60ch; }
+.sheet-text[data-short='true'] { font-size: clamp(1.1875rem, 0.7rem + 1.1vw, 2rem); line-height: 1.42; letter-spacing: -0.02em; }
 .sheet h3 { font-size: var(--step-title); margin-top: 14px; }
+.sheet-alt { position: absolute; }
 /* Facts and links keep to the foot of the page, so they stay put from one work to the next. */
-.sheet-foot { margin-top: auto; display: grid; gap: 18px; padding-top: 12px; }
+.sheet-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; padding-top: 12px; }
 .sheet .mono strong { margin-left: 12px; font-weight: 500; color: var(--blue); }
+/* A longer page fades out at the foot, to show that there is more of it. */
+.sheet::after { content: ''; position: sticky; bottom: 0; flex: none; height: 40px; margin-top: -40px; background: linear-gradient(rgb(249 248 246 / 0), #f9f8f6); pointer-events: none; }
 
-.sheet::after { content: ''; position: sticky; bottom: 0; flex: none; height: 44px; margin-top: -44px; background: linear-gradient(rgb(249 248 246 / 0), #f9f8f6); pointer-events: none; }
-.room[data-stacked='true'] .sheet::after { display: none; }
+/* Upright screens: the easel on top, and its description slides up over the foot of it. */
+.room[data-stacked='true'] .detail { z-index: 3; }
+.room[data-stacked='true'] :is(.room-wall, .room-view) { position: sticky; top: var(--page-top); align-self: start; height: var(--stage); }
+.room[data-stacked='true'][data-open='true'] .easel-shade { opacity: 0; }
+/* Once it is there, its legs stop at the foot of the panel. */
+.room[data-stacked='true'][data-open='true'] .room-view { clip-path: inset(-50vh -50vw calc(var(--stage) - var(--top) - var(--panel)) -50vw); transition: clip-path 0s 700ms; }
 .room[data-stacked='true'] .sheet { margin: var(--panel) 0 0; height: auto; overflow: visible; border-radius: 0 0 3px 3px; }
+.room[data-stacked='true'] .sheet::after { display: none; }
 
 /* What hangs on the easels that have no picture. */
 .lettering { display: grid; align-content: center; gap: 0.35em; height: 100%; padding: 0 7.5%; background: var(--ink); color: #fff; font: italic 430 1.25rem / 1.15 var(--serif); letter-spacing: -0.025em; }
 .board { display: grid; grid-template-rows: 1fr auto auto; gap: 8px; height: 100%; padding: 20px; }
-.board-list { font-size: 0.9375rem; line-height: 1.4; letter-spacing: -0.015em; }
+.board-list { font-size: 0.875rem; line-height: 1.45; letter-spacing: -0.018em; }
 .board-list > span { display: block; }
 .board strong { font-weight: 550; font-size: 1.5rem; line-height: 1.05; letter-spacing: -0.04em; }
 .logo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; font: 600 1.0625rem / 1 var(--sans); }
 .logo img { width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; filter: grayscale(1) contrast(1.15); }
-.entries { display: grid; align-content: start; gap: 20px; }
-.entries h3 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.012em; margin: 0; }
+.entries { display: grid; align-content: start; gap: clamp(16px, 2.6vh, 26px); }
+.entries h3 { font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.018em; margin: 0; }
 .entries p { margin-top: 2px; }
 .visits { animation: fade-in 250ms ease-out both; white-space: nowrap; }
+
+/* One easel by itself. */
+.single { --size: 1.06; position: relative; height: calc(var(--tall) * var(--size) * 1px + 24px); perspective: 1500px; perspective-origin: 50% 0; }
+.single .stand { left: 50%; top: calc(var(--tall) * var(--size) * 1px); transform: scale3d(var(--size), var(--size), var(--size)) rotateY(9deg); transition: none; }
 
 /* ── Contact ────────────────────────────────────────────── */
 
@@ -522,8 +543,7 @@ main.page.page-resume { overflow-x: clip; }
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(16 17 20 / 0.24), 0 10px 22px -12px rgb(16 17 20 / 0.5);
 }
 .away { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-top: clamp(40px, 7vh, 80px); }
-.away .easel { --stand: 0.82; }
-.away .easel-work img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 24%; }
+.away .easel-face > img { object-position: 50% 24%; }
 .away h2 { font-size: var(--step-section); margin-bottom: 22px; }
 
 /* A list set as a table: what it is on the left, what about it on the right. */
@@ -531,14 +551,8 @@ main.page.page-resume { overflow-x: clip; }
 .facts dt { font-weight: 550; letter-spacing: -0.012em; }
 .facts dd { color: var(--ink-soft); text-wrap: pretty; }
 
-/* ── Art ────────────────────────────────────────────────── */
+/* ── A work at full screen ──────────────────────────────── */
 
-/* In rows: each piece is as wide as its shape needs for all of them to be the
-   same height. */
-.gallery { --stand: 0.82; display: flex; flex-wrap: wrap; gap: clamp(56px, 7vw, 96px); }
-.piece { flex: var(--ratio) 1 calc(var(--ratio) * 28%); min-width: 0; }
-.piece figcaption { display: grid; gap: 4px; }
-.piece figcaption strong { font: italic 430 1.5rem / 1.2 var(--serif); letter-spacing: -0.015em; }
 .lightbox {
   position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 20px;
   padding: clamp(16px, 3vw, 32px); background: rgb(241 240 237 / 0.95); overscroll-behavior: contain;
@@ -548,7 +562,6 @@ main.page.page-resume { overflow-x: clip; }
 .lightbox-stage img { width: min(100cqw, 100cqh * var(--ratio)); height: auto; border-radius: 2px; box-shadow: 0 30px 60px -24px rgb(16 17 20 / 0.5); }
 .lightbox-panel { justify-self: center; width: min(760px, 100%); display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 18px 20px 18px 24px; border-radius: 22px; }
 .lightbox-panel h2 { font: italic 430 1.625rem / 1.2 var(--serif); letter-spacing: -0.015em; }
-.lightbox-panel p + p { margin-top: 6px; }
 .lightbox-controls { display: flex; flex: none; }
 
 /* ── Footer ─────────────────────────────────────────────── */
@@ -568,18 +581,6 @@ main.page.page-resume { overflow-x: clip; }
 @media (max-width: 1000px) {
   .menu > a { padding: 0 12px; }
   .contact { grid-template-columns: minmax(0, 1fr); align-content: center; }
-  .project.wide, .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .project.wide .wall-label, .case > .wall-label { margin-bottom: 0; }
-  .case:nth-child(even) .easel { order: 0; }
-  .fixes { grid-template-columns: minmax(0, 1fr); }
-
-  /* The boards run off the side, so each keeps a comfortable width. */
-  .rail {
-    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(320px, 78vw); grid-template-rows: auto auto auto 1fr auto auto; column-gap: 32px;
-    margin-inline: calc(-1 * var(--gutter)); padding: 6px var(--gutter) 0; scroll-padding-inline: var(--gutter);
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
-  }
-  .board { grid-row: 1 / -1; scroll-snap-align: start; }
 }
 
 /* Only the mark and the icon, so the menu has room in the middle. */
@@ -611,6 +612,9 @@ main.page.page-resume { overflow-x: clip; }
   /* The doors are the menu here, so the bar would only repeat them. */
   body:has(.page-home) .menu, .behind .menu { display: none; }
 
+  /* A small phone keeps the room for the easels. */
+  @media (max-height: 740px) { .banner p > span { display: none; } }
+
   /* Three rooms, then two. */
   .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px; }
   .door { min-height: 62px; padding: 0 0 0 14px; }
@@ -621,13 +625,11 @@ main.page.page-resume { overflow-x: clip; }
   .door:nth-child(4)::before { display: none; }
   .tile { display: none; }
 
-  .banner { min-height: 148px; gap: 16px; margin: 8px 0 40px; padding: 22px 20px; }
-  .banner .relief { --s: 0.3; width: 84px; }
-  .projects, .away { grid-template-columns: minmax(0, 1fr); }
-  .projects { --stand: 0.95; }
-  .project:last-child:nth-child(even) { width: 100%; }
-  .away > :last-child { margin-bottom: 0; }
-  .piece { flex-basis: 100%; }
+  .banner { min-height: 0; gap: 16px; margin-top: 8px; padding: 18px 20px; }
+  .banner .relief { width: 76px; }
+  .turner { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); }
+  .away { grid-template-columns: minmax(0, 1fr); }
+  .single { --size: 0.8; }
 
   .contact { min-height: 0; padding-block: 32px 40px; }
   .reach { padding-top: 96px; }
@@ -650,6 +652,7 @@ main.page.page-resume { overflow-x: clip; }
 
 /* Short screens, such as a small phone with the browser's bars showing. */
 @media (max-height: 640px) {
+  .banner { min-height: 0; padding-block: 14px; }
   .landing-copy { padding-top: 14px; gap: 6px; }
   .landing-copy .lock { display: none; }
   .landing h1 { font-size: 1.75rem; }
@@ -676,4 +679,5 @@ main.page.page-resume { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; animation: none !important; }
+  .drift { transform: none; }
 }

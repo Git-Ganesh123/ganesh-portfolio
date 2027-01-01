@@ -45,13 +45,17 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [route, shown, reduced, plain, zoom])
 
-  useEffect(() => {
+  // Before the page's own effects, so a room can name the work that is open in it.
+  useLayoutEffect(() => {
     document.title =
       shown === 'resume'
         ? 'Ganesh Bhat | Resume'
         : shown === 'cube' || shown === 'home'
           ? 'Ganesh | Designer, artist, developer'
           : `${labelOf(shown)} | Ganesh`
+  }, [shown])
+
+  useEffect(() => {
     if (first.current) {
       first.current = false
       return

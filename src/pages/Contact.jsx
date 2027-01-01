@@ -4,7 +4,7 @@ import Magnetic from '../components/Magnetic.jsx'
 import Relief from '../components/Relief.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { EMAIL, GITHUB, LINKEDIN, PHONE, WCA } from '../data.js'
-import Easel from '../gallery/Easel.jsx'
+import Stand from '../gallery/Stand.jsx'
 import marathon from '../assets/img/marathon.webp'
 
 const links = [
@@ -53,9 +53,9 @@ export default function Contact() {
 
       <section className="away" aria-labelledby="life">
         <Reveal>
-          <Easel ratio={5 / 4}>
+          <Stand w={400} h={320}>
             <img src={marathon} alt="Ganesh holding up a finisher medal after a race" width="900" height="1295" loading="lazy" />
-          </Easel>
+          </Stand>
         </Reveal>
         <div>
           <h2 id="life">Away from the desk</h2>

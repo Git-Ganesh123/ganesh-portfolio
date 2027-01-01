@@ -5,11 +5,9 @@ import wide from '../assets/easel/shade-wide.webp'
 // the work, a back leg, a ledge, and the soft shade it all throws on the floor.
 // It is drawn around a work of `w` by `h`. LEDGE is how high off the floor the work stands.
 export const LEDGE = 140
-const SPREAD = 96 // from the middle to each front foot
+export const SPREAD = 96 // from the middle to each front foot
 const BACK = 150 // how far behind them the back leg stands
 export const PEAK = 38 // how much of the easel shows above the tallest work in the room
-
-export const heightFor = (tallest) => LEDGE + tallest + PEAK
 
 export default function Easel({ w, h, height, children }) {
   const half = SPREAD + 12

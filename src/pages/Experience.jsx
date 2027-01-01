@@ -7,50 +7,41 @@ import Room from '../gallery/Room.jsx'
 const month = (ym) =>
   new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 
-const Entries = ({ children }) => <ul className="entries">{children}</ul>
+// A white board with its name at the foot, so it needs no other label.
+const board = (id, title, top, foot) => ({
+  id,
+  title,
+  named: true,
+  ratio: 3 / 4,
+  face: (
+    <span className="board">
+      {top}
+      <strong>{title}</strong>
+      {foot}
+    </span>
+  ),
+})
 
 const pieces = [
-  ...jobs.map((job) => ({
-    id: job.id,
-    title: job.company,
-    named: true, // on the board itself
-    ratio: 3 / 4,
-    face: (
-      <span className="board">
-        <JobLogo job={job} />
-        <strong>{job.company}</strong>
-        <span className="mono">
-          {month(job.from)} – {month(job.to)}
-        </span>
-      </span>
-    ),
-    detail: (
-      <>
-        <p className="sheet-line">{job.role}</p>
-        <p className="sheet-text">{job.description}</p>
-        <div className="sheet-foot">
-          <p className="mono">
-            {month(job.from)} – {month(job.to)}
-            {isCurrent(job) && <strong>Now</strong>}
-            {job.note && <><br />{job.note}</>}
-          </p>
-        </div>
-      </>
-    ),
-  })),
+  ...jobs.map((job) => {
+    const dates = `${month(job.from)} – ${month(job.to)}`
+    return {
+      ...board(job.id, job.company, <JobLogo job={job} />, <span className="mono">{dates}</span>),
+      line: job.role,
+      text: job.description,
+      note: (
+        <>
+          {dates}
+          {isCurrent(job) && <strong>Now</strong>}
+          {job.note && <><br />{job.note}</>}
+        </>
+      ),
+    }
+  }),
   {
-    id: 'education',
-    title: 'Education',
-    named: true,
-    ratio: 3 / 4,
-    face: (
-      <span className="board">
-        <span className="board-list">{education.map((e) => <span key={e.school}>{e.school.split(',')[0]}</span>)}</span>
-        <strong>Education</strong>
-      </span>
-    ),
-    detail: (
-      <Entries>
+    ...board('education', 'Education', <span className="board-list">{education.map((e) => <span key={e.school}>{e.school.split(',')[0]}</span>)}</span>),
+    more: (
+      <ul className="entries">
         {education.map((e) => (
           <li key={e.school}>
             <h3>{e.school}</h3>
@@ -58,29 +49,20 @@ const pieces = [
             <p>{e.description}</p>
           </li>
         ))}
-      </Entries>
+      </ul>
     ),
   },
   {
-    id: 'skills',
-    title: 'Skills',
-    named: true,
-    ratio: 3 / 4,
-    face: (
-      <span className="board">
-        <span className="board-list">{Object.keys(skills).map((name) => <span key={name}>{name}</span>)}</span>
-        <strong>Skills</strong>
-      </span>
-    ),
-    detail: (
-      <Entries>
+    ...board('skills', 'Skills', <span className="board-list">{Object.keys(skills).map((name) => <span key={name}>{name}</span>)}</span>),
+    more: (
+      <ul className="entries">
         {Object.entries(skills).map(([name, items]) => (
           <li key={name}>
             <h3>{name}</h3>
             <p>{items.join(', ')}</p>
           </li>
         ))}
-      </Entries>
+      </ul>
     ),
   },
 ]
@@ -88,7 +70,7 @@ const pieces = [
 export default function Experience() {
   return (
     <>
-      <Room page="experience" title="Experience" intro="Where I’ve worked, what I study and what I use. Pick a board to see it up close." pieces={pieces} area={240} step={21} columns={0.44} />
+      <Room page="experience" title="Experience" intro="Where I’ve worked, what I study and what I use." hint="Pick a board to see it up close." pieces={pieces} area={240} step={21} columns={0.44} />
       <p className="room-end wrap">
         <Magnetic href={LINKEDIN} target="_blank" rel="noreferrer" className="primary">
           <LinkedIn size={20} /> Connect on LinkedIn
