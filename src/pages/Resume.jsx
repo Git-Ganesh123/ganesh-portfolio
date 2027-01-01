@@ -14,11 +14,11 @@ const GLITCH_MS = 480 // as long as the animations in the stylesheet
 const FIRST_MS = 400
 const SLOW_MS = 2500
 
-// The first glitch comes almost at once, to catch the eye. It waits for the pictures,
-// so there is a page to glitch and a site to show, but not for ever.
+// The first glitch comes almost at once, to catch the eye. It waits for the pictures and
+// the fonts, so there is a page to glitch and a site to show, but not for ever.
 const pictures = () =>
   Promise.race([
-    Promise.allSettled([...document.querySelectorAll('.page-resume img')].map((img) => img.decode())),
+    Promise.allSettled([...document.querySelectorAll('.page-resume img')].map((img) => img.decode())).then(() => document.fonts?.ready),
     new Promise((go) => setTimeout(go, SLOW_MS)),
   ])
 
@@ -92,6 +92,7 @@ export default function Resume({ zoom, onZoom, at }) {
             width="595"
             height="842"
             decoding="sync"
+            fetchpriority="high"
             alt="Ganesh Bhat’s resume. Download the PDF for a readable copy, or follow this link to explore further."
           />
         </a>

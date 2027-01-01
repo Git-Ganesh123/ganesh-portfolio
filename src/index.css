@@ -5,6 +5,15 @@
   font-family: 'Newsreader'; font-style: italic; font-weight: 400 500; font-display: swap;
   src: url('./assets/fonts/newsreader-italic.woff2') format('woff2-variations');
 }
+/* Arial at the width of TikTok Sans, so nothing moves when the real font arrives. */
+@font-face {
+  font-family: 'Stand-in'; font-weight: 400 500; src: local('Arial'), local('Helvetica Neue');
+  size-adjust: 102%; ascent-override: 98%; descent-override: 29.4%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Stand-in'; font-weight: 501 700; src: local('Arial Bold'), local('Helvetica Neue Bold');
+  size-adjust: 95%; ascent-override: 105.3%; descent-override: 31.6%; line-gap-override: 0%;
+}
 
 /* ── Tokens ─────────────────────────────────────────────── */
 
@@ -24,7 +33,7 @@
 
   /* Three voices: a Swiss sans for structure, an italic serif for the art side, and a
      mono for facts such as dates and tools. */
-  --sans: 'TikTok Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'TikTok Sans Variable', 'Stand-in', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --serif: 'Newsreader', 'Times New Roman', serif;
   --mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
 
@@ -149,8 +158,12 @@ main:focus { outline: none; }
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-/* Windows high contrast drops shadows, so give every panel a real edge there. */
-@media (forced-colors: active) { .glass, .menu-cell, .tile, .button.primary, .easel-work { border: 1px solid; } }
+/* Windows high contrast drops shadows, so there the scenery goes and every panel gets a real edge. */
+@media (forced-colors: active) {
+  .backdrop, .light { display: none; }
+  .glass, .footer { background: Canvas !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .menu-cell, .tile, .button.primary, .easel-work { border: 1px solid; }
+}
 
 /* ── Buttons ────────────────────────────────────────────── */
 
@@ -412,6 +425,7 @@ main.page.page-resume { overflow-x: clip; }
 .easel-work { position: relative; width: 100%; background: var(--sheet); box-shadow: 0 0 0 0.5px rgb(12 14 19 / 0.12), 0 2px 4px rgb(12 14 19 / 0.08), 0 30px 50px -28px rgb(12 14 19 / 0.45); }
 .easel-work img { width: 100%; }
 .easel-work > a, .easel-work > button { display: block; width: 100%; }
+.easel-work > :focus-visible { border-radius: 2px; outline-offset: 4px; }
 /* The picture of the legs runs wider than they do, to hold their shadow and the light. */
 .easel-legs { position: relative; z-index: 1; width: calc(var(--e) * 140%); margin: calc(var(--e) * -4.8%) 0 calc(var(--e) * -11%); translate: 1.4% 0; pointer-events: none; }
 .easel-legs img { width: 100%; max-width: none; }
