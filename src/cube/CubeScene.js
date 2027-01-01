@@ -7,13 +7,14 @@ import {
   DirectionalLight,
   Euler,
   Float32BufferAttribute,
+  FrontSide,
   Group,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   NeutralToneMapping,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -176,7 +177,7 @@ export class CubeScene {
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.toneMappingExposure = 1.05
     this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = PCFSoftShadowMap
+    this.renderer.shadowMap.type = PCFShadowMap
 
     // Daylight from the upper left, as on the wall, and a little of it back off the panel.
     const key = new DirectionalLight('#fffaf2', 1.5)
@@ -225,7 +226,7 @@ export class CubeScene {
     const pmrem = new PMREMGenerator(this.renderer)
     const room = new Scene()
     const box = new BoxGeometry()
-    for (const [color, brightness, position, size, side] of ROOM) {
+    for (const [color, brightness, position, size, side = FrontSide] of ROOM) {
       const part = new Mesh(box, new MeshBasicMaterial({ color: new Color(color).multiplyScalar(brightness), side }))
       part.position.set(...position)
       part.scale.set(...size)
