@@ -1,6 +1,6 @@
 # Ganesh's portfolio
 
-React and Vite. The first page is a plain resume (`src/pages/Resume.jsx`). "Explore further", or a click on the resume, leads to a three.js Rubik's cube, two or three moves from solved. Every few seconds the resume glitches and the home page flashes through (`src/components/HomeCopy.jsx`), and on a click it rips in two over the cube (`src/components/Rip.jsx`). "Too easy" swaps in a full scramble.
+React and Vite. The first page is a plain resume (`src/pages/Resume.jsx`). A second after landing it rips in two (`src/components/Rip.jsx`) and opens onto a three.js Rubik's cube, two or three moves from solved. At `#/resume` the same page stays put; the cube page and Contact link to it. "Too easy" swaps in a full scramble.
 
 ```
 npm install

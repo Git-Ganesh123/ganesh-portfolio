@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ArrowOut, CubeMark, GitHub, LinkedIn, Mail, Phone } from '../components/Icons.jsx'
+import { ArrowOut, CubeMark, File, GitHub, LinkedIn, Mail, Phone } from '../components/Icons.jsx'
 import Magnetic from '../components/Magnetic.jsx'
 import Relief from '../components/Relief.jsx'
 import Reveal from '../components/Reveal.jsx'
+import { href } from '../router.js'
 import { EMAIL, GITHUB, LINKEDIN, PHONE, WCA } from '../data.js'
 import Stand from '../gallery/Stand.jsx'
 import marathon from '../assets/img/marathon.webp'
@@ -11,6 +12,7 @@ const links = [
   { href: `mailto:${EMAIL}`, label: EMAIL, icon: <Mail size={22} /> },
   { href: `tel:${PHONE.replaceAll(' ', '')}`, label: PHONE, icon: <Phone size={22} /> },
   { href: LINKEDIN, label: 'LinkedIn', icon: <LinkedIn size={22} /> },
+  { href: href('resume'), label: 'Resume', icon: <File size={22} /> },
   { href: GITHUB, label: 'GitHub', icon: <GitHub size={22} /> },
   { href: WCA, label: 'World Cube Association', icon: <CubeMark size={22} /> },
 ]
