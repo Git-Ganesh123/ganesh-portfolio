@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { GITHUB, LINKEDIN, pages } from '../data.js'
 import { href } from '../router.js'
@@ -15,16 +15,24 @@ const Cell = () => (
 
 export default function Nav({ route }) {
   const [hovered, setHovered] = useState(null)
+  const [scrolled, setScrolled] = useState(false)
   const lit = hovered ?? route
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <header className="topbar">
+    <header className="topbar" data-scrolled={scrolled}>
       <div className="wrap">
         <a className="brand glass" href={href('home')} aria-label="Ganesh, home">
           <CubeMark />
           <span>Ganesh</span>
         </a>
-        <nav className="menu glass" aria-label="Main" onPointerLeave={() => setHovered(null)}>
+        <nav className="menu glass" aria-label="Main" data-page={lit} onPointerLeave={() => setHovered(null)}>
           {pages.map(({ key, label }) => (
             <a
               key={key}

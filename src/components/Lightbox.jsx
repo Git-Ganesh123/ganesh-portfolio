@@ -62,6 +62,7 @@ export default function Lightbox({ items, index, setIndex, onClose, origin }) {
         <motion.div
           key="lightbox"
           className="lightbox"
+          data-page="art"
           role="dialog"
           aria-modal="true"
           aria-label={item.title}

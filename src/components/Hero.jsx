@@ -76,6 +76,7 @@ export default function Hero({ still = false }) {
             key={p.key}
             href={href(p.key)}
             data-page={p.key}
+            data-lit={lit === i}
             className="door"
             pull={0.14}
             fixed
