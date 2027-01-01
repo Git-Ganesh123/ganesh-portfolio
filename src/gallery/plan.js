@@ -2,7 +2,7 @@ import { LEDGE, PEAK, SPREAD } from './Easel.jsx'
 
 // The room, in page pixels before it is scaled to the screen. The easels stand on a circle
 // and face its middle. The visitor looks in from outside it, from a little above the works.
-export const EYE = 1500 // from the visitor to the screen
+const EYE = 1500 // from the visitor to the screen
 const DEPTH = 375 // from the screen to the easel in the middle
 const RADIUS = 812
 const TILT = 4 // degrees a picked work stays turned, toward its description
@@ -72,19 +72,27 @@ export function plan(box, { area, step, columns }, works) {
   // it or under it. Every work in the room gets the same panel.
   const column = stacked ? wrap : Math.round(wrap * columns)
   const most = stacked ? height * 0.52 : clamp(372, height - top - Math.max(150, height * 0.25), 760)
-  const sizes = works.map(({ w }) => Math.min((column - (stacked ? 48 : 96)) / w, (most - 74) / (tall - LEDGE)))
+  const sizes = works.map(({ w, h }) =>
+    Math.min(
+      (column - (stacked ? 48 : 96)) / w,
+      (most - 74) / (tall - LEDGE),
+      // Beside its description an easel shows from top to toe, with room under its feet.
+      stacked ? Infinity : (height - top - most / 2 - 32) / (h / 2 + LEDGE + 2),
+      stacked ? Infinity : (height - top - 32 - 32) / (tall + 2),
+    ),
+  )
   const panel = stacked ? Math.round(Math.max(...sizes) * (tall - LEDGE) + 74) : most
   const views = works.map(({ h }, i) => {
     const s = sizes[i]
     const peak = (tall - LEDGE - h) * s // how much of the easel shows above this work
     const y = stacked ? panel - 46 - (h / 2) * s : Math.max(panel / 2, 32 + peak + (h / 2) * s)
     const at = [(box.left + column / 2 - width / 2) / s, (top + y - eye) / s + LEDGE + h / 2, EYE * (1 - u / s)]
-    return { s, place: `translate3d(${at.map((v) => `${v}px`)}) rotateY(${stacked ? 0 : TILT}deg) translateZ(0px)` }
+    return { s, place: `perspective(${EYE}px) translate3d(${at.map((v) => `${v}px`)}) rotateY(${stacked ? 0 : TILT}deg) translateZ(0px)` }
   })
   return {
     u, eye, tall, reach, solo, all, stacked, column, panel, views,
     // An easel's own place on the circle. Written like its place up close, so it can glide between them.
-    place: (k) => `translate3d(0px, ${above + tall}px, ${RADIUS - DEPTH}px) rotateY(${-k * turn}deg) translateZ(${-RADIUS}px)`,
+    place: (k) => `perspective(${EYE}px) translate3d(0px, ${above + tall}px, ${RADIUS - DEPTH}px) rotateY(${-k * turn}deg) translateZ(${-RADIUS}px)`,
     fine: Math.max(1, u), // how large to draw the easels, so the nearest are sharp
     pitch: u * far * RADIUS * sin(turn), // how far a hand moves to turn the room by one easel
     name: (k) => {

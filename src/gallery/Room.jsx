@@ -5,8 +5,8 @@ import Lightbox from '../components/Lightbox.jsx'
 import Relief from '../components/Relief.jsx'
 import { pages } from '../data.js'
 import { href, usePiece } from '../router.js'
-import Easel from './Easel.jsx'
-import { EYE, plan, sized } from './plan.js'
+import Easel, { Shade } from './Easel.jsx'
+import { plan, sized } from './plan.js'
 import Sheet from './Sheet.jsx'
 import useTurn from './useTurn.js'
 
@@ -22,7 +22,6 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   const room = useRef(null)
   const banner = useRef(null)
   const sheet = useRef(null)
-  const drift = useRef(null)
   const links = useRef([])
   const [box, setBox] = useState(null)
   const [full, setFull] = useState(false)
@@ -109,20 +108,41 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
     last.current = open
   }, [open, piece, page])
 
-  // A browser draws each easel once, at its size in the row, and stretches that as it comes
-  // closer. So one that is pointed at is drawn again at its size up close, and shrunk to fit.
+  // The easel under the pointer, which steps forward. A browser draws each easel once, at its
+  // size in the row, and stretches that as it comes closer. So the one that may be picked next
+  // is drawn again at its size up close, and shrunk to fit.
+  const [near, setNear] = useState(-1)
   const [fine, setFine] = useState(open)
+  const next = open >= 0 ? open : near
   useEffect(() => {
-    if (open >= 0) setFine(open)
-  }, [open])
+    if (next >= 0) setFine(next)
+  }, [next])
 
   const shown = loop ? ((Math.round(middle) % count) + count) % count : Math.round(middle)
 
   const lean = (e) => {
-    if (e.pointerType !== 'mouse' || !drift.current) return
-    drift.current.style.setProperty('--lean-x', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3))
-    drift.current.style.setProperty('--lean-y', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3))
+    if (e.pointerType !== 'mouse' || held) return
+    for (const scene of room.current.querySelectorAll('.scene')) {
+      scene.style.setProperty('--lean-x', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3))
+      scene.style.setProperty('--lean-y', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3))
+    }
   }
+
+  const world = view && { top: view.eye, transform: `scale(${view.u})` }
+  const places = view && spots.map((k, i) => ({
+    className: 'spot',
+    'data-shown': piece ? i === open : view.all || Math.abs(k) < view.reach + (view.reach > 1 ? 0.6 : 1.6),
+    'data-jump': jumps[i],
+    'data-picked': i === open,
+    style: {
+      '--w': works[i].w,
+      '--h': works[i].h,
+      '--tall': view.tall,
+      '--at': i === open ? view.views[i].place : view.place(k),
+      '--step': !piece && i === near ? '36px' : '0px',
+      zIndex: i === open ? 99 : 20 + Math.round(k),
+    },
+  }))
 
   return (
     <section
@@ -152,52 +172,64 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
       </div>
 
       {view && (
-        <div className="room-view">
-          <div className="scene" style={{ perspective: EYE * view.u, perspectiveOrigin: `50% ${view.eye}px` }}>
-            <div className="eye" style={{ top: view.eye, transform: `scale3d(${view.u}, ${view.u}, ${view.u})` }}>
-              <div className="drift" ref={drift}>
-                <ul className="world">
-                  {pieces.map((p, i) => {
-                    const k = spots[i]
-                    const { w, h } = works[i]
-                    return (
-                      <li
-                        key={p.id}
-                        className="stand"
-                        data-shown={piece ? i === open : view.all || Math.abs(k) < view.reach + (view.reach > 1 ? 0.6 : 1.6)}
-                        data-jump={jumps[i]}
-                        data-named={!view.solo || Math.abs(k) < 0.5}
-                        style={{
-                          '--side': clamp(-1, k / 2, 1),
-                          transform: i === open ? view.views[i].place : view.place(k),
-                        }}
-                      >
-                        <a
-                          ref={(el) => (links.current[i] = el)}
-                          className="work"
-                          href={href(page, p.id)}
-                          draggable={false}
-                          tabIndex={piece ? -1 : undefined}
-                          aria-hidden={piece ? true : undefined}
-                          data-zoom={viewer && i === open}
-                          style={{ '--w': w, '--h': h, '--fine': Math.max(view.fine, i === open || i === fine ? view.views[i].s : 1) }}
-                          onPointerEnter={(e) => e.pointerType === 'mouse' && !piece && !held && setFine(i)}
-                          onFocus={(e) => ring && !piece && e.currentTarget.matches(':focus-visible') && setTurn((t) => t + k)}
-                          onClick={(e) => {
-                            if (!piece) return
-                            e.preventDefault()
-                            setFull(viewer)
-                          }}
-                        >
-                          <Easel w={w} h={h} height={view.tall}>{p.face}</Easel>
-                          {!p.named && <span className="work-name" style={{ transform: view.name(k) }}>{p.title}</span>}
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
+        <div className="room-view room-floor" aria-hidden="true">
+          <div className="scene">
+            <div className="world" style={world}>
+              {pieces.map((p, i) => (
+                <div key={p.id} {...places[i]}>
+                  <Shade {...works[i]} />
+                </div>
+              ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {view && (
+        <div className="room-view">
+          <div className="scene">
+            <ul className="world" style={world}>
+              {pieces.map((p, i) => {
+                const k = spots[i]
+                return (
+                  <li
+                    key={p.id}
+                    {...places[i]}
+                    data-named={!view.solo || Math.abs(k) < 0.5}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && setNear(i)}
+                    onPointerLeave={() => setNear(-1)}
+                  >
+                    <Easel
+                      height={view.tall}
+                      link={{
+                        ref: (el) => (links.current[i] = el),
+                        href: href(page, p.id),
+                        style: {
+                          '--fine': Math.max(view.fine, i === open || i === fine ? view.views[i].s : 1),
+                          '--side': clamp(-1, k / 2, 1),
+                        },
+                        'aria-label': p.named ? undefined : p.title,
+                        'aria-hidden': piece ? true : undefined,
+                        tabIndex: piece ? -1 : undefined,
+                        draggable: false,
+                        'data-zoom': viewer && i === open,
+                        onFocus: (e) => ring && !piece && e.currentTarget.matches(':focus-visible') && setTurn((t) => t + k),
+                        onClick: (e) => {
+                          if (!piece) return
+                          e.preventDefault()
+                          setFull(viewer)
+                        },
+                      }}
+                    >
+                      {p.face}
+                    </Easel>
+                    {!p.named && (
+                      <span className="work-name" aria-hidden="true" style={{ '--under': view.name(k) }} onClick={() => links.current[i].click()}>{p.title}</span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
           {ring && !piece && (
             <div className="turner glass">
