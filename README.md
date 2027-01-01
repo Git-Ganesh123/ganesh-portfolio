@@ -10,8 +10,10 @@ npm run dev
 - Projects, jobs, art and skills live in `src/data.js`.
 - The resume is `public/Ganesh-Bhat-resume.pdf`, and `public/resume.svg` is the picture of it on the page. Replace both together: `pdftocairo -svg public/Ganesh-Bhat-resume.pdf public/resume.svg`.
 - Company logos go in `src/assets/logos/`, named after the job id (`novicate.png`, `phoenixdx.svg`). Without one, the site shows initials.
-- Each page is a gallery, with every piece standing on a wooden easel (`src/gallery/Easel.jsx`). The easel is two pictures, so it fits work of any shape.
-- The room behind each page is a render in `src/assets/rooms/`, named after the page.
+- Experience, Code, Art and Hustling are rooms of easels in a curve (`src/gallery/Room.jsx`). Pick one and it glides out to stand beside its description. `src/gallery/plan.js` works out where everything stands for the size of the window.
+- To add a project or a drawing, put its picture in `src/assets/img/` and add an entry to `src/data.js`, with the picture's width and height as `size`. It gets its own easel and its own address, such as `#/code/localheart`. Every work covers about the same area, whatever its shape, and the first one stands in the middle when a room has more than fit in a row.
+- The look is set at the top of `src/index.css`: a colour for each room (`--hue`) and three typefaces. TikTok Sans is for structure, Newsreader italic for the art side, and Geist Mono for facts such as dates and tools.
+- `public/og.jpg` is the picture shown when someone shares the link.
 - Visits are counted with GoatCounter (`src/visits.js`). The footer shows the portfolio's total, and a project with a `visits` path shows its own.
 
 ## Hosting on GitHub Pages
