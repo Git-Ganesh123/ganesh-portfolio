@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight } from '../components/Icons.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 import Relief from '../components/Relief.jsx'
@@ -11,6 +11,8 @@ import Sheet from './Sheet.jsx'
 import useTurn from './useTurn.js'
 
 const clamp = (min, v, max) => Math.max(min, Math.min(v, max))
+// The box a work is open in, and everything else that answers a click by itself.
+const taken = (el) => el.closest?.('.paint, .sheet, .work, .lightbox, nav, a, button')
 
 // A round room of easels. The one that is picked glides out of the row to stand in front of
 // the painted panel, which the banner grows into, and its description slides out beside it.
@@ -55,7 +57,14 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   const view = useMemo(() => box && plan(box, { area, step, columns }, works), [box, area, step, columns, works])
   const ring = Boolean(view) && !view.all // more easels than fit, so the room can be turned
   const loop = ring && count >= 2 * view.reach + 3 // and enough of them to go all the way round
-  const { turn, setTurn, held, ...hands } = useTurn({ count, loop, enabled: ring && !piece, pitch: view?.pitch })
+  const move = useRef(null)
+  const { turn, setTurn, held, ...hands } = useTurn({
+    count,
+    loop,
+    enabled: ring && !piece,
+    pitch: view?.pitch,
+    onSwipe: piece && !full ? (n) => move.current(n) : null,
+  })
 
   const middle = view?.all ? (count - 1) / 2 : turn
   const spots = pieces.map((_, i) => (loop ? i - middle - count * Math.round((i - middle) / count) : i - middle))
@@ -74,17 +83,63 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   // The row stays as it was behind the picked easel. Moving on from there, or arriving from
   // outside, turns the hidden room so that the easel has its place in view to go back to.
   useEffect(() => {
-    if (open >= 0 && (from.current >= 0 || Math.abs(was.current[open]) > (view?.reach ?? 0))) setTurn(open)
+    if (open >= 0) setTurn(from.current >= 0 || Math.abs(was.current[open]) > (view?.reach ?? 0) ? open : Math.round)
     from.current = open
   }, [open, view, setTurn])
 
+  const [taught, setTaught] = useState(false) // has the visitor moved on by themselves yet?
   const go = useCallback(
     (n) => {
+      setTaught(true)
       if (open >= 0) window.location.hash = href(page, pieces[(open + n + count) % count].id)
       else setTurn((t) => (loop ? Math.round(t) + n : clamp(0, Math.round(t) + n, count - 1)))
     },
     [open, page, pieces, count, loop, setTurn],
   )
+  move.current = go
+
+  // Until the visitor turns the room, the bar under it says that it can be swiped. Soon after
+  // they arrive the row also gives a short pull to one side, to show it.
+  const still = useReducedMotion()
+  const pointing = useRef(false)
+  useEffect(() => {
+    if (held) setTaught(true)
+  }, [held])
+  const teach = ring && open < 0 && !taught
+  useEffect(() => {
+    if (!teach || still) return
+    let back
+    const pull = setTimeout(() => {
+      if (pointing.current) return
+      setTurn((t) => t + 0.3)
+      back = setTimeout(() => setTurn(Math.round), 460)
+    }, 1300)
+    return () => {
+      clearTimeout(pull)
+      clearTimeout(back)
+    }
+  }, [teach, still, setTurn])
+
+  // A click anywhere off the box goes back to the gallery too, unless it was made to drop
+  // some selected text.
+  useEffect(() => {
+    if (open < 0 || full) return
+    let from = null
+    const onDown = (e) => {
+      from = e.button === 0 && !taken(e.target) && window.getSelection().isCollapsed ? e : null
+    }
+    const onClick = (e) => {
+      const off = from && !taken(e.target) && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 8
+      from = null
+      if (off) window.location.hash = href(page)
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('click', onClick)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('click', onClick)
+    }
+  }, [open, full, page])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -105,11 +160,11 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
     if (piece) {
       if (last.current < 0) sheet.current?.focus({ preventScroll: true })
       sheet.current?.scrollTo({ top: 0 })
-      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
       setFull(false)
       links.current[last.current]?.focus({ preventScroll: true })
     }
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
     last.current = open
   }, [open, piece, page])
 
@@ -117,6 +172,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
   // size in the row, and stretches that as it comes closer. So the one that may be picked next
   // is drawn again at its size up close, and shrunk to fit.
   const [near, setNear] = useState(-1)
+  pointing.current = near >= 0
   const [fine, setFine] = useState(open)
   const next = open >= 0 ? open : near
   useEffect(() => {
@@ -236,15 +292,19 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
               })}
             </ul>
           </div>
-          {ring && !piece && (
-            <div className="turner glass">
-              <button type="button" className="icon-button" onClick={() => go(-1)} aria-label="Turn left"><ArrowLeft /></button>
-              <div className="cells" aria-hidden="true" style={{ '--at': shown }}>
-                {pieces.map((p, i) => (
-                  <i key={p.id} onClick={() => setTurn((t) => t + spots[i])} />
-                ))}
+          {ring && (
+            <div className="turner glass" data-away={Boolean(piece)} data-taught={taught} inert={piece ? '' : undefined}>
+              <span className="turner-paint" aria-hidden="true"><i /><i /></span>
+              <button type="button" className="icon-button" onClick={() => go(-1)} aria-label="Previous"><ArrowLeft size={22} /></button>
+              <div className="turner-middle" aria-hidden="true">
+                <span className="turner-hint" onClick={() => go(1)}>Swipe to see more</span>
+                <div className="cells" style={{ '--at': shown }}>
+                  {pieces.map((p, i) => (
+                    <i key={p.id} onClick={() => setTurn((t) => t + spots[i])} />
+                  ))}
+                </div>
               </div>
-              <button type="button" className="icon-button" onClick={() => go(1)} aria-label="Turn right"><ArrowRight /></button>
+              <button type="button" className="icon-button" onClick={() => go(1)} aria-label="Next"><ArrowRight size={22} /></button>
             </div>
           )}
         </div>

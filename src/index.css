@@ -36,7 +36,7 @@
   --serif: 'Newsreader', 'Times New Roman', serif;
   --mono: 'Geist Mono Variable', ui-monospace, Menlo, Consolas, monospace;
 
-  --step-hero: min(7.8vw, 12.4vh, 8.25rem);
+  --step-hero: min(7.8vw, max(18.6vh - 56px, 3.25rem), 8.25rem);
   --step-page: clamp(3.25rem, 1.5rem + 5.6vw, 7rem);
   --step-section: clamp(1.875rem, 1.45rem + 1.35vw, 2.625rem);
   --step-title: clamp(1.3125rem, 1.2rem + 0.4vw, 1.5625rem);
@@ -90,8 +90,14 @@ main:focus { outline: none; }
 /* The brush: a slim black handle, a steel ferrule and a wet blue tip on the hotspot.
    Over anything clickable the tip is loaded with more paint. */
 @media (hover: hover) and (pointer: fine) {
-  html { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg transform='translate(3 29) rotate(45)'%3E%3Cpath d='M0 0C1.7-3 1.9-6.5 1.2-10L1.2-13 .6-34A.6.6 0 0 0-.6-34L-1.2-13-1.2-10C-1.9-6.5-1.7-3 0 0Z' fill='%23fff' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M-1.2-13 -.6-34A.6.6 0 0 1 .6-34L1.2-13Z' fill='%230c0e13'/%3E%3Cpath d='M-1.2-10h2.4V-13h-2.4Z' fill='%23aab0bd'/%3E%3Cpath d='M0 0C1.7-3 1.9-6.5 1.2-10h-2.4C-1.9-6.5-1.7-3 0 0Z' fill='%232447ff'/%3E%3C/g%3E%3C/svg%3E") 3 29, auto; }
-  a, button:not(:disabled) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg transform='translate(3 29) rotate(45)'%3E%3Cpath d='M0 0C2.9-3.4 2.8-7 1.2-10L1.2-13 .6-34A.6.6 0 0 0-.6-34L-1.2-13-1.2-10C-2.8-7-2.9-3.4 0 0Z' fill='%23fff' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M-1.2-13 -.6-34A.6.6 0 0 1 .6-34L1.2-13Z' fill='%230c0e13'/%3E%3Cpath d='M-1.2-10h2.4V-13h-2.4Z' fill='%23aab0bd'/%3E%3Cpath d='M0 0C2.9-3.4 2.8-7 1.2-10h-2.4C-2.8-7-2.9-3.4 0 0Z' fill='%232447ff'/%3E%3C/g%3E%3C/svg%3E") 3 29, pointer; }
+  html {
+    --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg transform='translate(3 29) rotate(45)'%3E%3Cpath d='M0 0C1.7-3 1.9-6.5 1.2-10L1.2-13 .6-34A.6.6 0 0 0-.6-34L-1.2-13-1.2-10C-1.9-6.5-1.7-3 0 0Z' fill='%23fff' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M-1.2-13 -.6-34A.6.6 0 0 1 .6-34L1.2-13Z' fill='%230c0e13'/%3E%3Cpath d='M-1.2-10h2.4V-13h-2.4Z' fill='%23aab0bd'/%3E%3Cpath d='M0 0C1.7-3 1.9-6.5 1.2-10h-2.4C-1.9-6.5-1.7-3 0 0Z' fill='%232447ff'/%3E%3C/g%3E%3C/svg%3E") 3 29, auto;
+    --brush-wet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg transform='translate(3 29) rotate(45)'%3E%3Cpath d='M0 0C2.9-3.4 2.8-7 1.2-10L1.2-13 .6-34A.6.6 0 0 0-.6-34L-1.2-13-1.2-10C-2.8-7-2.9-3.4 0 0Z' fill='%23fff' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M-1.2-13 -.6-34A.6.6 0 0 1 .6-34L1.2-13Z' fill='%230c0e13'/%3E%3Cpath d='M-1.2-10h2.4V-13h-2.4Z' fill='%23aab0bd'/%3E%3Cpath d='M0 0C2.9-3.4 2.8-7 1.2-10h-2.4C-2.8-7-2.9-3.4 0 0Z' fill='%232447ff'/%3E%3C/g%3E%3C/svg%3E") 3 29, pointer;
+    cursor: var(--brush);
+  }
+  /* While a work is open, a click anywhere off its box goes back to the gallery. */
+  a, button:not(:disabled), .turner-hint, .cells i, html:has(.room[data-open='true']) { cursor: var(--brush-wet); }
+  :is(.room[data-open='true'] .paint, .sheet, .topbar nav) { cursor: var(--brush); }
 }
 
 /* ── The gallery ────────────────────────────────────────── */
@@ -153,7 +159,7 @@ main:focus { outline: none; }
   .cells i::before { background: GrayText; }
   .cells::after { background: Highlight; }
   .glass { background: Canvas !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass, .menu-cell, .tile, .button.primary, .easel-face, .sheet, .banner { border: 1px solid; }
+  .glass, .painted, .menu-cell, .tile, .button.primary, .easel-face, .sheet, .banner { border: 1px solid; }
 }
 
 /* ── Buttons ────────────────────────────────────────────── */
@@ -238,7 +244,7 @@ main:focus { outline: none; }
 .landing-gate { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 @media (min-height: 480px) { .landing-gate { touch-action: none; } }
 .landing-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; padding: clamp(22px, 5vh, 52px) 20px 0; text-align: center; }
-.landing h1 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem); line-height: 1; }
+.landing-copy h1 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem); line-height: 1; }
 .landing-help { max-width: 34rem; min-height: 3.1em; color: var(--ink-soft); font-size: var(--step-lead); font-variant-numeric: tabular-nums; }
 .landing-help strong { color: var(--ink); font-weight: 600; }
 .landing-stage { position: relative; width: 100%; min-height: 0; container-type: size; }
@@ -374,23 +380,28 @@ main.page.page-resume { overflow-x: clip; }
 
 /* ── Home ───────────────────────────────────────────────── */
 
-.hero { --foot: clamp(20px, 4vh, 40px); position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; min-height: 540px; padding: var(--page-top) 0 var(--foot); transition: --hue 500ms ease-out; }
-.hero-copy { position: relative; z-index: 1; grid-area: 1 / 1; align-self: center; width: 62%; }
+.hero { --foot: clamp(20px, 4vh, 40px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(clamp(16px, 2.6vh, 28px), 1fr) auto; min-height: max(540px, 100dvh); padding: var(--page-top) 0 var(--foot); transition: --hue 500ms ease-out; }
+.hero-copy { position: relative; z-index: 1; grid-row: 2; width: 62%; }
 .hero h1 { font-size: var(--step-hero); line-height: 0.93; margin-left: -0.03em; }
 .hero h1 em { font: italic 430 1.06em / 0.8 var(--serif); letter-spacing: -0.045em; white-space: nowrap; }
 .lead { margin-top: clamp(16px, 3.6vh, 34px); max-width: 31em; font-size: var(--step-lead); line-height: 1.5; letter-spacing: -0.008em; color: var(--ink-soft); }
 .now { margin-top: clamp(10px, 2vh, 18px); }
+/* What Ganesh works with, as a small table: the field on the left, the tools beside it. */
+.skills { position: relative; z-index: 1; grid-row: 3; width: 62%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 22px; margin-top: clamp(14px, 2.7vh, 28px); font-size: clamp(0.9375rem, 0.85rem + 0.2vw, 1.0625rem); line-height: 1.5; letter-spacing: -0.008em; }
+.skills > div { display: contents; }
+.skills dt { font-weight: 550; letter-spacing: -0.014em; }
+.skills dd { color: var(--ink-soft); text-wrap: pretty; }
 
 /* Ganesh stands in front of a painted panel: wall, panel, person, glass. Both end behind the
    glass bar, a little above its foot, so its round corners cover theirs. */
-.hero-portrait { position: absolute; right: 0; bottom: calc(var(--foot) + 24px); width: min(36.5%, 50vh); aspect-ratio: 1 / 1.66; max-height: calc(100% - var(--page-top) - var(--foot) - 48px); container-type: size; }
+.hero-portrait { position: absolute; right: 0; bottom: calc(var(--foot) + 24px); width: min(36.5%, max(50vh, 300px)); aspect-ratio: 1 / 1.66; max-height: calc(100% - var(--page-top) - var(--foot) - 48px); container-type: size; }
 .hero-portrait .relief { position: absolute; inset: 0; }
 .person { position: absolute; left: 50%; bottom: 0; width: min(98cqw, 82cqh); max-height: 92cqh; aspect-ratio: 1200 / 1784; translate: -50% 0; filter: drop-shadow(22px 14px 30px rgb(16 17 20 / 0.3)); }
 .person img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .hero-portrait[data-still='false'] .relief { animation: fade-in 600ms 100ms ease-out both; }
 .hero-portrait[data-still='false'] .person { animation: fade-in 500ms ease-out both; }
 
-.doors { z-index: 2; background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.74)); grid-row: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; border-radius: 22px; }
+.doors { z-index: 2; grid-row: 5; background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.74)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; border-radius: 22px; }
 .tile { inset: 6px auto 6px 6px; width: calc((100% - 12px) / 5); border-radius: 16px; translate: calc(var(--at) * 100%) 0; transition: translate 400ms var(--ease), opacity 200ms ease-out, --hue 400ms ease-out; animation: fade-in 200ms ease-out both; }
 .tile[data-on='false'] { opacity: 0; }
 .tile::after { width: 28px; margin-left: -14px; }
@@ -423,7 +434,7 @@ main.page.page-resume { overflow-x: clip; }
 .room[data-stacked='false'][data-open='true'] .detail { clip-path: inset(0); }
 
 /* The easels shift a little against the wall as the pointer moves, as if leaning to look round. */
-.scene { position: absolute; inset: 0; transform: translate(calc(var(--lean-x, 0) * -10px), calc(var(--lean-y, 0) * -4px)); transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1); animation: fade-in 500ms ease-out both; }
+.scene { position: absolute; inset: 0; transform: translate(calc(var(--lean-x, 0) * -10px + var(--pull, 0px)), calc(var(--lean-y, 0) * -4px)); transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1); animation: fade-in 500ms ease-out both; }
 .world { position: absolute; left: 50%; }
 /* An easel is a set of flat pieces, and each finds its own place in the room: `--at` is the
    middle of the floor between its feet. They share no 3D space, where browsers can lose parts
@@ -433,6 +444,7 @@ main.page.page-resume { overflow-x: clip; }
 .room[data-open='true'] .spot { transition: opacity 200ms ease-out; }
 .spot > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform var(--move), opacity 200ms ease-out; }
 .room[data-held='true'] { --move: 0ms; cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.room[data-held='true'] .scene { transition: none; }
 .spot[data-jump='true'], .spot[data-jump='true'] > * { transition: none; }
 .spot[data-picked='true'][data-jump='true'] { animation: fade-in 280ms 120ms ease-out backwards; }
 
@@ -478,13 +490,35 @@ main.page.page-resume { overflow-x: clip; }
 /* Once the description is out, no paint is left under it to show as a thin line round its edges. */
 .room[data-open='true'] .paint i { transform: none; clip-path: inset(0 calc(100% - var(--column) - 8px) 0 0); transition: transform var(--move), clip-path 0s 640ms; }
 
-/* A glass bar to turn the room, with a cell for every easel. */
-.turner { position: absolute; left: 50%; bottom: calc(var(--spill) + clamp(16px, 3vh, 28px)); translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 16px; pointer-events: auto; animation: fade-in 250ms 300ms ease-out backwards; }
-.turner .icon-button { width: 44px; height: 44px; border-radius: 12px; }
-.cells { position: relative; display: flex; }
-.cells i { width: 18px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+/* The bar that turns the room, with a painted arrow at each end. At first it is painted all the
+   way along and says what to do. Once the room has been turned, the paint draws back to the
+   arrows and leaves a cell for every easel. */
+.turner { --end: 52px; position: absolute; left: 50%; bottom: calc(var(--spill) + clamp(16px, 3vh, 28px)); translate: -50% 0; z-index: 2; display: flex; align-items: center; padding: 6px; border-radius: 20px; pointer-events: auto; transition: opacity 250ms ease-out 300ms, visibility 0s 300ms; animation: rise-in 450ms 650ms var(--ease) backwards; }
+.turner[data-away='true'] { opacity: 0; visibility: hidden; transition: opacity 140ms ease-out, visibility 0s 140ms; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
+.turner-paint { position: absolute; inset: 6px; filter: drop-shadow(0 1px 1px rgb(16 17 20 / 0.2)); }
+.turner-paint i, .painted { background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.1)) var(--hue); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28); }
+.turner-paint i { position: absolute; inset-block: 0; width: calc(50% + 0.5px); border-radius: 14px; transition: width 480ms 70ms var(--ease), border-radius 480ms 70ms var(--ease), scale 150ms ease-out; }
+.turner-paint i:first-child { left: 0; transform-origin: calc(var(--end) / 2) 50%; }
+.turner-paint i:last-child { right: 0; transform-origin: calc(100% - var(--end) / 2) 50%; }
+.turner[data-taught='false'] .turner-paint i:first-child { border-radius: 14px 0 0 14px; }
+.turner[data-taught='false'] .turner-paint i:last-child { border-radius: 0 14px 14px 0; }
+.turner[data-taught='true'] .turner-paint i { width: var(--end); }
+.turner .icon-button { width: var(--end); height: var(--end); color: #fff; }
+.turner-middle { position: relative; display: grid; place-items: center; min-width: 176px; padding: 0 8px; }
+.turner-middle > * { grid-area: 1 / 1; }
+.turner-hint { display: grid; place-items: center; align-self: stretch; justify-self: stretch; color: #fff; font-weight: 550; letter-spacing: -0.012em; white-space: nowrap; transition: opacity 120ms ease-out; }
+.turner[data-taught='true'] .turner-hint, .turner[data-taught='false'] .cells { opacity: 0; pointer-events: none; }
+.cells { position: relative; display: flex; transition: opacity 300ms ease-out 180ms; }
+.cells i { width: 18px; height: 44px; display: grid; place-items: center; }
 .cells i::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: rgb(16 17 20 / 0.2); }
 .cells::after { content: ''; position: absolute; left: 3px; top: 16px; width: 12px; height: 12px; border-radius: 3px; background: var(--hue); translate: calc(var(--at) * 18px) 0; transition: translate 400ms var(--ease); }
+.icon-button svg { transition: translate 200ms var(--ease); }
+@media (hover: hover) {
+  .turner .icon-button:hover, .painted:hover { background-color: color-mix(in srgb, var(--hue) 86%, #000); }
+  :is(.turner .icon-button, .painted)[aria-label='Next']:hover svg { translate: 3px 0; }
+  :is(.turner .icon-button, .painted)[aria-label='Previous']:hover svg { translate: -3px 0; }
+}
 
 /* Up close, the description is the other half of the painted panel. */
 .sheet {
@@ -495,7 +529,7 @@ main.page.page-resume { overflow-x: clip; }
 .sheet-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 6px; padding: 14px 14px 14px clamp(24px, 3vw, 46px); background: linear-gradient(#fff 70%, rgb(255 255 255 / 0)); }
 .sheet-bar > a { margin: 0 auto 0 -17px; }
 .quiet { border-radius: 12px; }
-.sheet-bar .icon-button { width: 44px; height: 44px; }
+.sheet-bar .icon-button { width: 48px; height: 44px; border-radius: 12px; color: #fff; }
 @media (hover: hover) { .quiet:hover { background-color: rgb(16 17 20 / 0.06); } }
 .sheet-body { flex: 1; display: flex; flex-direction: column; gap: clamp(12px, 1.9vh, 20px); padding: clamp(6px, 1.6vh, 20px) clamp(24px, 3vw, 46px) clamp(22px, 3.4vh, 36px); animation: page-in 420ms 160ms var(--ease) backwards; }
 .sheet-body[data-next='true'] { animation: fade-in 260ms 120ms ease-out backwards; }
@@ -529,11 +563,12 @@ main.page.page-resume { overflow-x: clip; }
 .board-list > span { display: block; }
 .board strong { font-weight: 550; font-size: 1.5em; line-height: 1.05; letter-spacing: -0.04em; }
 .board .mono { font-size: 0.8125em; }
-.logo { display: grid; place-items: center; width: 2.75em; height: 2.75em; font: 600 1em / 1 var(--sans); }
-.logo img { width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; filter: grayscale(1) contrast(1.15); }
+.logo { display: grid; place-items: center; width: 3em; height: 3em; font: 600 1em / 1 var(--sans); }
+.logo img { width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; }
+/* A wide logo needs more width to weigh as much as the others. */
+.logo[data-job='ebiz'] { width: 4.5em; }
 /* Lists are set as large as the height of the page allows. */
 .entries { display: grid; align-content: start; gap: clamp(16px, 2.9vh, 32px); font-size: clamp(1rem, 0.35rem + 1.45vh, 1.25rem); }
-.entries[data-short='true'] { font-size: clamp(1.125rem, min(0.25rem + 2.2vh, 0.3rem + 1.3vw), 1.5rem); }
 .entries h2 { font-size: 1.1875em; line-height: 1.35; letter-spacing: -0.022em; margin: 0; }
 .entries p { margin-top: 2px; line-height: 1.5; letter-spacing: -0.008em; color: var(--ink-soft); }
 .visits { animation: fade-in 250ms ease-out both; white-space: nowrap; }
@@ -612,15 +647,16 @@ main.page.page-resume { overflow-x: clip; }
 
 /* Upright screens stack the home page: the panel on top, and Ganesh stepping out of it. */
 @media (max-aspect-ratio: 1) {
-  .hero { --foot: max(20px, env(safe-area-inset-bottom)); grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(20px, 3.4vh, 40px); }
+  .hero { --gap: clamp(20px, 3.4vh, 40px); --foot: max(20px, env(safe-area-inset-bottom)); grid-template-rows: minmax(0, 1fr) auto auto auto; }
   .hero-portrait { --pop: clamp(28px, 6vh, 72px); grid-area: 1 / 1; position: relative; inset: auto; width: 100%; max-height: none; aspect-ratio: auto; margin-top: calc(12px + var(--pop)); }
   .hero-portrait .relief { --s: 0.7; }
   .person { width: auto; height: calc(100cqh + var(--pop)); max-height: none; aspect-ratio: 1200 / 1180; filter: drop-shadow(12px 8px 18px rgb(16 17 20 / 0.28)); }
-  .hero-copy { grid-row: 2; width: 100%; }
+  .hero-copy { margin-top: var(--gap); }
+  .hero-copy, .skills { width: 100%; }
+  .doors { margin-top: var(--gap); }
   .hero h1 { font-size: min(14.4vw, 7.4vh, 7rem); }
   .lead { margin-top: clamp(12px, 2vh, 24px); }
   .now { margin-top: 12px; }
-  .doors { grid-row: 3; }
 }
 
 @media (max-width: 760px) {
@@ -666,9 +702,19 @@ main.page.page-resume { overflow-x: clip; }
   .lightbox-controls > :last-child { margin-left: auto; }
 }
 
-/* On a small phone the portrait matters more than the second paragraph. */
-@media (max-width: 760px) and (max-height: 720px) {
-  .hero .lead { display: none; }
+/* On a phone the first view is the portrait, the headline and the doors. The rest follows, and
+   its first line shows at the foot of the screen. Sized in svh, so the browser's own bars can
+   slide away without moving anything. */
+@media (max-width: 760px) and (max-aspect-ratio: 1) {
+  .hero { grid-template-rows: 1fr repeat(5, auto); min-height: 0; padding-bottom: max(36px, env(safe-area-inset-bottom)); }
+  .hero::before { content: ''; grid-row: 1 / 5; min-height: calc(max(540px, 100svh) - var(--page-top) - 50px); }
+  .hero-copy { display: contents; }
+  .hero::before, .hero :is(h1, .now, .doors, .lead, .skills) { grid-column: 1; }
+  .hero h1 { grid-row: 2; margin-top: var(--gap); }
+  .now { grid-row: 3; }
+  .doors { grid-row: 4; margin-top: 18px; }
+  .lead { grid-row: 5; margin-top: 24px; padding-inline: 2px; }
+  .skills { grid-row: 6; padding-inline: 2px; }
 }
 
 /* Short screens, such as a small phone with the browser's bars showing. */
@@ -676,7 +722,7 @@ main.page.page-resume { overflow-x: clip; }
   .banner { min-height: 0; padding-block: 14px; }
   .landing-copy { padding-top: 14px; gap: 6px; }
   .landing-copy .lock { display: none; }
-  .landing h1 { font-size: 1.75rem; }
+  .landing-copy h1 { font-size: 1.75rem; }
   .landing-help { font-size: 1rem; }
   .landing-gate .actions { gap: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .pad { padding-bottom: 8px; }

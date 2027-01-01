@@ -39,8 +39,8 @@ const Sheet = forwardRef(function Sheet({ page, piece, stacked, roomy, onStep, o
         <a className="button small quiet" href={href(page)}>
           <span className="button-label"><ArrowLeft /> Back to the gallery</span>
         </a>
-        <button type="button" className="icon-button quiet" onClick={() => onStep(-1)} aria-label="Previous"><ArrowLeft /></button>
-        <button type="button" className="icon-button quiet" onClick={() => onStep(1)} aria-label="Next"><ArrowRight /></button>
+        <button type="button" className="icon-button painted" onClick={() => onStep(-1)} aria-label="Previous"><ArrowLeft size={20} /></button>
+        <button type="button" className="icon-button painted" onClick={() => onStep(1)} aria-label="Next"><ArrowRight size={20} /></button>
       </div>
       <div key={piece.id} className="sheet-body" data-next={!first}>
         {alt && <span className="sheet-alt" role="img" aria-label={alt} />}

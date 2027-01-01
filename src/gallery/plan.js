@@ -5,7 +5,6 @@ import { LEDGE, PEAK, SPREAD } from './Easel.jsx'
 const EYE = 1500 // from the visitor to the screen
 const DEPTH = 375 // from the screen to the easel in the middle
 const RADIUS = 812
-const TILT = 4 // degrees a picked work stays turned, toward its description
 const GAP = 24 // between the banner and the nearest easel
 const LABEL = 52 // a name under the lowest foot, and the air below it
 
@@ -48,7 +47,7 @@ export function plan(box, { area, step, columns }, works) {
 
   // The arc is as large as the width or the height allows, whichever runs out first.
   const under = top + box.banner + GAP
-  const bar = all ? 0 : width <= 760 ? 120 : 64 // the glass bar that turns the room, and a phone's menu
+  const bar = all ? 0 : width <= 760 ? 132 : 76 // the bar that turns the room, and a phone's menu
   const high = height - under - LABEL - bar
   const outer = solo ? 0 : reach * step
   const far = scaleAt(0)
@@ -86,13 +85,14 @@ export function plan(box, { area, step, columns }, works) {
     const s = sizes[i]
     const peak = (tall - LEDGE - h) * s // how much of the easel shows above this work
     const y = stacked ? panel - 46 - (h / 2) * s : Math.max(panel / 2, 32 + peak + (h / 2) * s)
-    const at = [(box.left + column / 2 - width / 2) / s, (top + y - eye) / s + LEDGE + h / 2, EYE * (1 - u / s)]
-    return { s, place: `perspective(${EYE}px) translate3d(${at.map((v) => `${v}px`)}) rotateY(${stacked ? 0 : TILT}deg) translateZ(0px)` }
+    // The visitor steps sideways to stand in front of it, so that it is seen straight on.
+    const across = (box.left + column / 2 - width / 2) / u
+    return { s, place: `translate(${across}px) perspective(${EYE}px) translate3d(0px, ${(top + y - eye) / s + LEDGE + h / 2}px, ${EYE * (1 - u / s)}px) rotateY(0deg) translateZ(0px)` }
   })
   return {
     u, eye, tall, reach, solo, all, stacked, column, panel, views,
     // An easel's own place on the circle. Written like its place up close, so it can glide between them.
-    place: (k) => `perspective(${EYE}px) translate3d(0px, ${above + tall}px, ${RADIUS - DEPTH}px) rotateY(${-k * turn}deg) translateZ(${-RADIUS}px)`,
+    place: (k) => `translate(0px) perspective(${EYE}px) translate3d(0px, ${above + tall}px, ${RADIUS - DEPTH}px) rotateY(${-k * turn}deg) translateZ(${-RADIUS}px)`,
     fine: Math.max(1, u), // how large to draw the easels, so the nearest are sharp
     pitch: u * far * RADIUS * sin(turn), // how far a hand moves to turn the room by one easel
     name: (k) => {

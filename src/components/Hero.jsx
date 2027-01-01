@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { jobs, pages } from '../data.js'
+import { jobs, pages, skills } from '../data.js'
 import { href } from '../router.js'
 import portrait from '../assets/img/portrait.webp'
 import { isCurrent } from './JobLogo.jsx'
@@ -15,9 +15,9 @@ const stagger = { shown: { transition: { staggerChildren: 0.1, delayChildren: 0.
 
 const doors = pages.filter((p) => p.invite)
 
-// The whole home page: one view, with a door to each gallery. Point at a door and the
-// panel behind Ganesh turns to the colour of that room. `still` skips the entrance, for
-// the copy that sits locked behind the cube.
+// The whole home page: one view, with a door to each gallery. Point at a door and the panel
+// behind Ganesh turns to the colour of that room. On a phone the text comes after the doors.
+// `still` skips the entrance, for the copy that sits locked behind the cube.
 export default function Hero({ still = false }) {
   const current = jobs.filter((j) => isCurrent(j)).map((j) => j.company)
   const [lit, setLit] = useState(null)
@@ -88,6 +88,14 @@ export default function Hero({ still = false }) {
           </Magnetic>
         ))}
       </motion.nav>
+      <motion.dl className="skills" aria-label="Skills" variants={rise}>
+        {Object.entries(skills).map(([name, items]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{items.join(', ')}</dd>
+          </div>
+        ))}
+      </motion.dl>
     </motion.section>
   )
 }
