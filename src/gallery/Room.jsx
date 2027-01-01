@@ -210,7 +210,7 @@ export default function Room({ page, title, intro, hint, pieces, area = 235, ste
                         ref: (el) => (links.current[i] = el),
                         href: href(page, p.id),
                         style: {
-                          '--fine': Math.max(view.fine, i === open || i === fine ? view.views[i].s : 1),
+                          '--near-size': Math.max(view.fine, i === open || i === fine ? view.views[i].s : 1),
                           '--side': clamp(-1, k / 2, 1),
                         },
                         'aria-label': p.named ? undefined : p.title,

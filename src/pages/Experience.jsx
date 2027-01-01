@@ -44,7 +44,7 @@ const pieces = [
       <ul className="entries">
         {education.map((e) => (
           <li key={e.school}>
-            <h3>{e.school}</h3>
+            <h2>{e.school}</h2>
             <p className="mono">{e.date}</p>
             <p>{e.description}</p>
           </li>
@@ -55,10 +55,10 @@ const pieces = [
   {
     ...board('skills', 'Skills', <span className="board-list">{Object.keys(skills).map((name) => <span key={name}>{name}</span>)}</span>),
     more: (
-      <ul className="entries">
+      <ul className="entries" data-short="true">
         {Object.entries(skills).map(([name, items]) => (
           <li key={name}>
-            <h3>{name}</h3>
+            <h2>{name}</h2>
             <p>{items.join(', ')}</p>
           </li>
         ))}

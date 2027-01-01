@@ -11,7 +11,7 @@ const pieces = designProjects.map((p) => ({
   text: p.description,
   more: p.fixes && (
     <>
-      <h3>{p.fixesTitle}</h3>
+      <h2>{p.fixesTitle}</h2>
       <dl className="facts">
         {p.fixes.map(([problem, fix]) => (
           <div key={problem}>

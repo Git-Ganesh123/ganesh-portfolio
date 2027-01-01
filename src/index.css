@@ -71,7 +71,7 @@ html {
 html.locked { overflow: hidden; }
 html:has(.landing) { scrollbar-gutter: auto; }
 
-h1, h2, h3 { font-weight: 550; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2 { font-weight: 550; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
 h1 { font-weight: 500; letter-spacing: -0.05em; }
 p { text-wrap: pretty; }
 img, canvas, svg { display: block; }
@@ -452,8 +452,12 @@ main.page.page-resume { overflow-x: clip; }
 .work[data-zoom='true'] { cursor: zoom-in; }
 .work:focus-visible { border-radius: 2px; outline-offset: 8px; }
 /* A browser draws a layer once and stretches it as it comes closer. So this one is laid out
-   `--fine` times as large as it is, and shrunk to fit. Sizes on the face are in em to match.
+   `--fine` times as large as it is, and shrunk to fit: as large as it will be up close, and
+   half as large again where pixels are big, which keeps slanted lines and small print crisp.
+   Sizes on the face are in em to match.
    The legs keep a pixel clear of the edges of their layers, which are not drawn as smoothly. */
+.work { --fine: var(--near-size); }
+@media (max-resolution: 1.9dppx) { .work { --fine: calc(1.5 * var(--near-size)); } }
 .easel-front { position: absolute; left: 0; top: 0; width: calc(100% * var(--fine)); height: calc(100% * var(--fine)); font-size: calc(1rem * var(--fine)); transform-origin: 0 0; scale: calc(1 / var(--fine)); will-change: transform; }
 .easel-front > * { position: absolute; }
 .easel-face { inset: 0; overflow: hidden; background: #fff; }
@@ -497,14 +501,14 @@ main.page.page-resume { overflow-x: clip; }
 @media (hover: hover) { .quiet:hover { background-color: rgb(16 17 20 / 0.06); } }
 .sheet-body { flex: 1; display: flex; flex-direction: column; gap: clamp(12px, 1.9vh, 20px); padding: clamp(6px, 1.6vh, 20px) clamp(24px, 3vw, 46px) clamp(22px, 3.4vh, 36px); animation: page-in 420ms 160ms var(--ease) backwards; }
 .sheet-body[data-next='true'] { animation: fade-in 260ms 120ms ease-out backwards; }
-@keyframes page-in { from { opacity: 0; transform: translateX(-20px); } }
-.room[data-stacked='true'] .sheet-body { animation-name: fade-in; }
+@keyframes page-in { from { opacity: 0; transform: translateX(var(--slide, -20px)); } }
+.room[data-stacked='true'] .sheet-body { --slide: 0px; }
 .room[data-stacked='true'] .sheet-body[data-next='true'] { animation-delay: 0ms; }
-.sheet h2 { font-size: clamp(2.25rem, 1.3rem + 2.5vw, 3.75rem); line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; margin-left: -0.03em; }
+.sheet h1 { font-size: clamp(2.25rem, 1.3rem + 2.5vw, 3.75rem); line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; margin-left: -0.03em; }
 .sheet-line { font: italic 430 clamp(1.375rem, 1.1rem + 0.95vw, 1.8125rem) / 1.22 var(--serif); letter-spacing: -0.022em; text-wrap: balance; }
 .sheet-text { font-size: clamp(1.125rem, 0.72rem + 0.72vw, 1.5625rem); line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-soft); max-width: 60ch; }
 .sheet-text[data-short='true'] { font-size: clamp(1.1875rem, 0.7rem + 1.1vw, 2rem); line-height: 1.42; letter-spacing: -0.02em; }
-.sheet h3 { font-size: var(--step-title); margin-top: 14px; }
+.sheet h2 { font-size: var(--step-title); margin-top: 14px; }
 .sheet-alt { position: absolute; }
 /* Facts and links keep to the foot of the page, so they stay put from one work to the next. */
 .sheet-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; padding-top: 12px; }
@@ -529,14 +533,16 @@ main.page.page-resume { overflow-x: clip; }
 .board .mono { font-size: 0.8125em; }
 .logo { display: grid; place-items: center; width: 2.75em; height: 2.75em; font: 600 1em / 1 var(--sans); }
 .logo img { width: 100%; height: 100%; object-fit: contain; object-position: 0 50%; filter: grayscale(1) contrast(1.15); }
-.entries { display: grid; align-content: start; gap: clamp(16px, 2.6vh, 26px); }
-.entries h3 { font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.018em; margin: 0; }
-.entries p { margin-top: 2px; }
+/* Lists are set as large as the height of the page allows. */
+.entries { display: grid; align-content: start; gap: clamp(16px, 2.9vh, 32px); font-size: clamp(1rem, 0.35rem + 1.45vh, 1.25rem); }
+.entries[data-short='true'] { font-size: clamp(1.125rem, min(0.25rem + 2.2vh, 0.3rem + 1.3vw), 1.5rem); }
+.entries h2 { font-size: 1.1875em; line-height: 1.35; letter-spacing: -0.022em; margin: 0; }
+.entries p { margin-top: 2px; line-height: 1.5; letter-spacing: -0.008em; color: var(--ink-soft); }
 .visits { animation: fade-in 250ms ease-out both; white-space: nowrap; }
 
 /* One easel by itself. Its box reaches out to hold the shade, and is a layer of its own, or
    Safari hides the parts of it that stand further back than the wall. */
-.single { --size: 1.06; --fine: var(--size); position: relative; height: calc(var(--tall) * var(--size) * 1px + 80px); margin: 0 calc(var(--gutter) * -1) -56px; overflow: clip; transform: translateZ(0); }
+.single { --size: 1.06; --near-size: var(--size); position: relative; height: calc(var(--tall) * var(--size) * 1px + 80px); margin: 0 calc(var(--gutter) * -1) -56px; overflow: clip; transform: translateZ(0); }
 .single .spot { --at: perspective(1500px) translateY(calc(var(--tall) * var(--size) * 1px)) scale3d(var(--size), var(--size), var(--size)) rotateY(9deg); left: 50%; }
 
 /* ── Contact ────────────────────────────────────────────── */
@@ -689,6 +695,9 @@ main.page.page-resume { overflow-x: clip; }
 }
 
 @media (max-width: 359px) {
+  .door { padding-left: 10px; }
+  .door strong { font-size: 0.9375rem; }
+  .sheet-bar { gap: 0; padding-right: 2px; }
   .linkedin span { display: none; }
   .linkedin { padding: 0 14px; }
   .menu > a { font-size: 0.75rem; }

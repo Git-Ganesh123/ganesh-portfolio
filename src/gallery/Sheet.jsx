@@ -44,7 +44,7 @@ const Sheet = forwardRef(function Sheet({ page, piece, stacked, roomy, onStep, o
       </div>
       <div key={piece.id} className="sheet-body" data-next={!first}>
         {alt && <span className="sheet-alt" role="img" aria-label={alt} />}
-        <h2 id="piece">{title}</h2>
+        <h1 id="piece">{title}</h1>
         {line && <p className="sheet-line">{line}</p>}
         {text && <p className="sheet-text" data-short={text.length < (roomy ? 165 : 126)}>{text}</p>}
         {more}
