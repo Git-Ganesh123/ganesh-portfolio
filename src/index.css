@@ -23,7 +23,6 @@
 :root {
   /* A white gallery and black ink, with one calm, solid colour for each room. */
   --wall: #f3f2ef;
-  --sheet: #fff;
   --ink: #101114;
   --ink-soft: #4c4d53;
   --line: rgb(16 17 20 / 0.11);
@@ -84,7 +83,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 main:focus { outline: none; }
 ::selection { background: var(--blue); color: #fff; }
 
-.muted { color: var(--ink-soft); }
 .mono { text-wrap: wrap; font: 400 0.8125rem / 1.5 var(--mono); letter-spacing: -0.015em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .wrap { width: min(clamp(1240px, 70vw, 1440px), 100% - 2 * var(--gutter)); margin-inline: auto; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -417,7 +415,7 @@ main.page.page-resume { overflow-x: clip; }
 /* Easels reach past the edges of the screen. Safari can lose parts of them if a larger box cuts them off. */
 /* It reaches a little further down than the stage, over the space above the footer, so that
    no shade ends in a straight line. */
-.room-view { --spill: clamp(64px, 11vh, 120px); position: relative; z-index: 2; height: calc(var(--stage) + var(--spill)); margin-bottom: calc(var(--spill) * -1); overflow: clip; pointer-events: none; }
+.room-view { --spill: clamp(80px, 18vh, 180px); position: relative; z-index: 2; height: calc(var(--stage) + var(--spill)); margin-bottom: calc(var(--spill) * -1); overflow: clip; pointer-events: none; }
 .room-floor { z-index: 0; }
 .detail { position: relative; z-index: 1; align-self: start; padding-top: var(--top); pointer-events: none; }
 /* The page is never longer than the panel it slides out of, which grows and shrinks. */
@@ -462,7 +460,7 @@ main.page.page-resume { overflow-x: clip; }
 .easel-front > * { position: absolute; }
 .easel-face { inset: 0; overflow: hidden; background: #fff; }
 .easel-face > img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.easel-face::after { content: ''; position: absolute; inset: 0; background: rgb(38 32 22 / calc(0.025 - 0.025 * var(--side, 0))); box-shadow: inset 0 0 0 calc(0.5px * var(--fine)) rgb(16 17 20 / 0.16); }
+.easel-face::after { content: ''; position: absolute; inset: 0; background: rgb(38 32 22 / calc(0.025 - 0.025 * var(--side, 0))); box-shadow: inset 0 0 0 calc(0.5px * var(--fine)) rgb(0 0 0 / 0.16); }
 .easel-ledge { left: 16%; right: 16%; top: 100%; height: calc(8px * var(--fine)); border-radius: calc(1px * var(--fine)); background: linear-gradient(#5b5d62, #2b2c30 28%, #1c1d20); }
 .easel-frame { left: calc(50% - 1px * var(--half) * var(--fine)); bottom: calc(-142px * var(--fine)); width: calc(2px * var(--half) * var(--fine)); height: calc(1px * (var(--tall) + 2) * var(--fine)); fill: none; stroke: #26272b; pointer-events: none; }
 .easel-gleam { stroke: rgb(255 255 255 / 0.26); }
@@ -512,7 +510,7 @@ main.page.page-resume { overflow-x: clip; }
 .sheet-alt { position: absolute; }
 /* Facts and links keep to the foot of the page, so they stay put from one work to the next. */
 .sheet-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; padding-top: 12px; }
-.sheet .mono strong { margin-left: 12px; font-weight: 500; color: var(--blue); }
+.sheet .mono strong { margin-left: 4px; font-weight: 500; color: var(--blue); }
 /* A longer page fades out at the foot, to show that there is more of it. */
 .sheet::after { content: ''; position: sticky; bottom: 0; flex: none; height: 40px; margin-top: -40px; background: linear-gradient(rgb(249 248 246 / 0) 30%, #f9f8f6); pointer-events: none; }
 

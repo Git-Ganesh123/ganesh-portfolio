@@ -32,7 +32,7 @@ const pieces = [
       note: (
         <>
           {dates}
-          {isCurrent(job) && <strong>Now</strong>}
+          {isCurrent(job) && <> <strong>Now</strong></>}
           {job.note && <><br />{job.note}</>}
         </>
       ),
