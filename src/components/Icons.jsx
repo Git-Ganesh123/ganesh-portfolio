@@ -13,6 +13,9 @@ export const ArrowRight = ({ size }) => (
 export const ArrowLeft = ({ size }) => (
   <Icon size={size}><path d="M19.5 12h-15M11 5.5 4.5 12l6.5 6.5" /></Icon>
 )
+export const File = ({ size }) => (
+  <Icon size={size}><path d="M6 3.5h8l4.5 4.5v12.5H6zM13.5 4v4.5H18M9.5 13h5.5M9.5 16.5h5.5" /></Icon>
+)
 export const Close = ({ size }) => (
   <Icon size={size}><path d="M6 6l12 12M18 6 6 18" /></Icon>
 )

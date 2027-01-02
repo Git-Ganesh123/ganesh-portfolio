@@ -189,6 +189,10 @@ export default function Landing({ from }) {
         </div>
       </div>
 
+      <a className="landing-resume" href={href('resume')}>
+        View resume
+      </a>
+
       {from && !reduced && <Rip at={from} open={ripping} />}
     </div>
   )

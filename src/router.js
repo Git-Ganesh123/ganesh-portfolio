@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 
 // Hash routes (#/code) need no server rewrites, so deep links and refreshes
 // work on GitHub Pages under any base path.
-// With no hash the plain resume page shows, and it leads on to the cube.
+// With no hash the plain resume page shows, and rips open onto the cube. At #/resume it
+// stays put.
 const ROUTES = ['cube', 'home', 'experience', 'code', 'art', 'design', 'contact']
 
 const parts = () => window.location.hash.replace(/^#\/?/, '').split('/')
